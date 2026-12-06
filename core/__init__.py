@@ -1,0 +1,1 @@
+"""Fondasi FOODESA: pengaturan, class, penyimpanan data, keamanan, gambar."""
