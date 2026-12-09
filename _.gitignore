@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editor
+.vscode/
+
+# File sementara saat menyimpan data
+*.tmp
+
+# data/ dan gambar/ SENGAJA tidak diabaikan supaya data kios dan foto
+# ikut ke GitHub dan bisa dipakai saat demo.

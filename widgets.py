@@ -1,0 +1,262 @@
+import customtkinter as ctk
+from tkinter import messagebox
+
+from core.config import FONT_UTAMA, WARNA, rupiah
+from core.gambar import buat_logo, muat_gambar
+
+
+def font(ukuran=14, tebal=False):
+    if tebal:
+        return ctk.CTkFont(family=FONT_UTAMA, size=ukuran, weight="bold")
+    return ctk.CTkFont(family=FONT_UTAMA, size=ukuran)
+
+
+def info(judul, pesan):
+    messagebox.showinfo(judul, pesan)
+
+
+def galat(pesan):
+    messagebox.showerror("Perhatian", pesan)
+
+
+def tanya(judul, pesan):
+    return messagebox.askyesno(judul, pesan)
+
+
+def ikat_klik(widget, perintah):
+    widget.bind("<Button-1>", lambda event: perintah(), add="+")
+    for anak in widget.winfo_children():
+        ikat_klik(anak, perintah)
+
+
+def gambar_ctk(db, foto, nama, kategori, ukuran, radius=18):
+    pil = muat_gambar(db.path_foto(foto), nama, kategori, ukuran, radius)
+    return ctk.CTkImage(light_image=pil, dark_image=pil, size=ukuran)
+
+
+def logo_ctk(lebar=300):
+    pil = buat_logo(lebar * 2)
+    return ctk.CTkImage(light_image=pil, dark_image=pil,
+                        size=(lebar, int(lebar * 0.72)))
+
+
+def tombol_utama(master, teks, perintah, tinggi=46, radius=None, **opsi):
+    if radius is None:
+        radius = tinggi // 2
+    return ctk.CTkButton(master, text=teks, command=perintah, height=tinggi,
+                         corner_radius=radius, font=font(15, True),
+                         fg_color=WARNA["utama"], hover_color=WARNA["merah"],
+                         text_color=WARNA["putih"], **opsi)
+
+
+def tombol_garis(master, teks, perintah, tinggi=46, radius=None, **opsi):
+    if radius is None:
+        radius = tinggi // 2
+    return ctk.CTkButton(master, text=teks, command=perintah, height=tinggi,
+                         corner_radius=radius, font=font(15, True),
+                         fg_color="transparent", border_width=2,
+                         border_color=WARNA["utama"],
+                         hover_color=WARNA["pucat"],
+                         text_color=WARNA["utama"], **opsi)
+
+
+def tombol_bulat(master, teks, perintah, ukuran=34, **opsi):
+    return ctk.CTkButton(master, text=teks, command=perintah, width=ukuran,
+                         height=ukuran, corner_radius=ukuran // 2,
+                         font=font(18, True), fg_color=WARNA["utama"],
+                         hover_color=WARNA["merah"],
+                         text_color=WARNA["putih"], **opsi)
+
+
+def kolom_isian(master, placeholder, **opsi):
+    return ctk.CTkEntry(master, placeholder_text=placeholder, height=44,
+                        corner_radius=14, border_width=1,
+                        border_color=WARNA["muda"], fg_color=WARNA["putih"],
+                        text_color=WARNA["tua"], font=font(14), **opsi)
+
+
+class KolomSandi(ctk.CTkFrame):
+    def __init__(self, master, placeholder="Kata sandi"):
+        super().__init__(master, fg_color="transparent")
+        self.tampak = False
+        self.kolom = kolom_isian(self, placeholder, show="•")
+        self.kolom.pack(side="left", fill="x", expand=True)
+        self.tombol = ctk.CTkButton(
+            self, text="Lihat", width=62, height=44, corner_radius=14,
+            font=font(12, True), fg_color=WARNA["pucat"],
+            hover_color=WARNA["muda"], text_color=WARNA["merah"],
+            command=self.ubah)
+        self.tombol.pack(side="left", padx=(6, 0))
+
+    def ubah(self):
+        self.tampak = not self.tampak
+        if self.tampak:
+            self.kolom.configure(show="")
+            self.tombol.configure(text="Sembunyi")
+        else:
+            self.kolom.configure(show="•")
+            self.tombol.configure(text="Lihat")
+
+    def ambil(self):
+        return self.kolom.get()
+
+    def kosongkan(self):
+        self.kolom.delete(0, "end")
+
+
+class Banner(ctk.CTkFrame):
+    def __init__(self, master, judul, subjudul=""):
+        super().__init__(master, fg_color=WARNA["utama"], corner_radius=32)
+        ctk.CTkFrame(self, fg_color=WARNA["utama"], corner_radius=0,
+                     height=34).place(x=0, y=0, relwidth=1)
+        ctk.CTkLabel(self, text=judul, font=font(24, True),
+                     text_color=WARNA["putih"], anchor="w"
+                     ).pack(fill="x", padx=22, pady=(26, 0))
+        if subjudul:
+            ctk.CTkLabel(self, text=subjudul, font=font(13),
+                         text_color=WARNA["pucat"], anchor="w"
+                         ).pack(fill="x", padx=22)
+        self.isi = ctk.CTkFrame(self, fg_color="transparent")
+        self.isi.pack(fill="x", padx=18, pady=(12, 18))
+
+
+class ChipKategori(ctk.CTkFrame):
+    def __init__(self, master, daftar, awal, perintah):
+        super().__init__(master, fg_color="transparent")
+        self.perintah = perintah
+        self.aktif = awal
+        self.tombol = {}
+        for nama in daftar:
+            tombol = ctk.CTkButton(
+                self, text=nama, width=92, height=36, corner_radius=18,
+                font=font(13, True), command=lambda n=nama: self.pilih(n))
+            tombol.pack(side="left", padx=3)
+            self.tombol[nama] = tombol
+        self.warnai()
+
+    def warnai(self):
+        for nama, tombol in self.tombol.items():
+            if nama == self.aktif:
+                tombol.configure(fg_color=WARNA["gelap"],
+                                 hover_color=WARNA["gelap"], border_width=1,
+                                 border_color=WARNA["gelap"],
+                                 text_color=WARNA["putih"])
+            else:
+                tombol.configure(fg_color=WARNA["putih"],
+                                 hover_color=WARNA["pucat"], border_width=1,
+                                 border_color=WARNA["muda"],
+                                 text_color=WARNA["abu"])
+
+    def pilih(self, nama):
+        self.aktif = nama
+        self.warnai()
+        self.perintah(nama)
+
+
+class KartuKios(ctk.CTkFrame):
+    def __init__(self, master, db, kios, perintah, lebar=340):
+        super().__init__(master, fg_color=WARNA["putih"], corner_radius=30)
+        self.gambar = gambar_ctk(db, None, kios.nama, "Kios",
+                                 (lebar - 16, 110), 24)
+        ctk.CTkLabel(self, image=self.gambar, text="", fg_color="transparent"
+                     ).pack(padx=8, pady=(8, 4))
+        baris = ctk.CTkFrame(self, fg_color="transparent")
+        baris.pack(fill="x", padx=16, pady=(0, 12))
+        ctk.CTkLabel(baris, text=kios.nama, font=font(16, True),
+                     text_color=WARNA["tua"]).pack(side="left")
+        ctk.CTkLabel(baris, text=f"ID {kios.id_kios}", font=font(12),
+                     text_color=WARNA["abu"]).pack(side="right")
+        ikat_klik(self, lambda: perintah(kios))
+
+
+class BannerKios(ctk.CTkFrame):
+    def __init__(self, master, db, kios, lebar=358):
+        super().__init__(master, fg_color="transparent")
+        self.gambar = gambar_ctk(db, None, kios.nama, "Kios", (lebar, 130), 26)
+        ctk.CTkLabel(self, image=self.gambar, text=kios.nama,
+                     compound="center", font=font(24, True),
+                     text_color=WARNA["putih"]).pack()
+
+
+class KartuMenu(ctk.CTkFrame):
+    def __init__(self, master, db, menu, perintah_tambah, lebar=164):
+        super().__init__(master, fg_color=WARNA["putih"], corner_radius=22)
+        self.gambar = gambar_ctk(db, menu.foto, menu.nama, menu.kategori,
+                                 (lebar - 14, 100), 18)
+        ctk.CTkLabel(self, image=self.gambar, text="", fg_color="transparent"
+                     ).pack(padx=7, pady=(7, 2))
+        ctk.CTkLabel(self, text=menu.nama, font=font(13, True),
+                     text_color=WARNA["tua"], anchor="w",
+                     wraplength=lebar - 24, justify="left"
+                     ).pack(fill="x", padx=12)
+        bawah = ctk.CTkFrame(self, fg_color="transparent")
+        bawah.pack(fill="x", padx=12, pady=(0, 10))
+        kiri = ctk.CTkFrame(bawah, fg_color="transparent")
+        kiri.pack(side="left", fill="x", expand=True)
+        ctk.CTkLabel(kiri, text=rupiah(menu.harga), font=font(13, True),
+                     text_color=WARNA["utama"], anchor="w").pack(fill="x")
+        ctk.CTkLabel(kiri, text=menu.teks_stok(), font=font(11),
+                     text_color=WARNA["abu"], anchor="w").pack(fill="x")
+        status = "normal"
+        if menu.habis:
+            status = "disabled"
+        tombol_bulat(bawah, "+", lambda: perintah_tambah(menu), 32,
+                     state=status).pack(side="right")
+
+
+class NavbarPil(ctk.CTkFrame):
+    def __init__(self, master, item, aktif, perintah):
+        lebar = len(item) * 76 + 12
+        super().__init__(master, fg_color=WARNA["gelap"], corner_radius=34,
+                         width=lebar, height=66)
+        self.pack_propagate(False)
+        self.tombol = {}
+        for kode, ikon, keterangan in item:
+            wadah = ctk.CTkFrame(self, fg_color="transparent",
+                                 corner_radius=24, width=70, height=54)
+            wadah.pack(side="left", padx=3, pady=6)
+            wadah.pack_propagate(False)
+            lbl_ikon = ctk.CTkLabel(wadah, text=ikon, font=font(18))
+            lbl_ikon.pack(pady=(5, 0))
+            lbl_teks = ctk.CTkLabel(wadah, text=keterangan, font=font(10))
+            lbl_teks.pack()
+            ikat_klik(wadah, lambda k=kode: perintah(k))
+            self.tombol[kode] = (wadah, lbl_ikon, lbl_teks)
+        self.atur_aktif(aktif)
+
+    def atur_aktif(self, kode):
+        for k, (wadah, lbl_ikon, lbl_teks) in self.tombol.items():
+            if k == kode:
+                wadah.configure(fg_color=WARNA["pucat"])
+                lbl_ikon.configure(text_color=WARNA["gelap"])
+                lbl_teks.configure(text_color=WARNA["gelap"])
+            else:
+                wadah.configure(fg_color="transparent")
+                lbl_ikon.configure(text_color=WARNA["pucat"])
+                lbl_teks.configure(text_color=WARNA["pucat"])
+
+    def tempatkan(self):
+        self.place(relx=0.5, rely=1.0, y=-16, anchor="s")
+
+
+class Halaman(ctk.CTkFrame):
+    judul = "Halaman"
+
+    def __init__(self, master, app, **param):
+        super().__init__(master, fg_color=WARNA["pucat"], corner_radius=0)
+        self.app = app
+        self.db = app.db
+        self.param = param
+        self.bangun()
+
+    def bangun(self):
+        ctk.CTkLabel(self, text=self.judul, font=font(22, True),
+                     text_color=WARNA["tua"]).pack(pady=(240, 6))
+        ctk.CTkLabel(self, text="Halaman ini belum dibuat", font=font(14),
+                     text_color=WARNA["abu"]).pack()
+        tombol_utama(self, "Kembali ke awal",
+                     lambda: self.app.pindah("splash"), width=200
+                     ).pack(pady=20)
+
+    def tutup(self):
+        pass

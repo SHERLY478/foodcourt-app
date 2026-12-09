@@ -1,9 +1,0 @@
-{
-  "admin": [
-    {
-      "id": "ADMIN",
-      "nama": "Admin Unesa",
-      "sandi": "pbkdf2$100000$a15fdae15cd49fda5219e410147ca1b9$7a345c2c20dbae788e7edc0db4095e3ddd58af21ac0cde391da834ff52226ef6"
-    }
-  ]
-}
