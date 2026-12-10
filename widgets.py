@@ -116,7 +116,7 @@ class Banner(ctk.CTkFrame):
             ctk.CTkLabel(self, text=subjudul, font=font(13),
                          text_color=WARNA["pucat"], anchor="w"
                          ).pack(fill="x", padx=22)
-        self.isi = ctk.CTkFrame(self, fg_color="transparent")
+        self.isi = ctk.CTkFrame(self, fg_color="transparent", height=1)
         self.isi.pack(fill="x", padx=18, pady=(12, 18))
 
 
@@ -217,6 +217,13 @@ class NavbarPil(ctk.CTkFrame):
             wadah.pack(side="left", padx=3, pady=6)
             wadah.pack_propagate(False)
             lbl_ikon = ctk.CTkLabel(wadah, text=ikon, font=font(18))
+            lbl_teks = ctk.CTkLabel(wadah, text=keterangan, font=font(10))
+            if keterangan == "":
+                lbl_ikon.configure(font=font(22))
+                lbl_ikon.pack(expand=True)
+            else:
+                lbl_ikon.pack(pady=(5,0))
+                lbl_teks.pack()
             lbl_ikon.pack(pady=(5, 0))
             lbl_teks = ctk.CTkLabel(wadah, text=keterangan, font=font(10))
             lbl_teks.pack()
