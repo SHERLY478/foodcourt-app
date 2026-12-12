@@ -2,7 +2,7 @@ import customtkinter as ctk
 from tkinter import messagebox
 
 from core.config import FONT_UTAMA, WARNA, rupiah
-from core.gambar import buat_logo, muat_gambar
+from core.gambar import buat_ikon, buat_logo, muat_gambar
 
 
 def font(ukuran=14, tebal=False):
@@ -32,6 +32,17 @@ def ikat_klik(widget, perintah):
 def gambar_ctk(db, foto, nama, kategori, ukuran, radius=18):
     pil = muat_gambar(db.path_foto(foto), nama, kategori, ukuran, radius)
     return ctk.CTkImage(light_image=pil, dark_image=pil, size=ukuran)
+
+IKON_DARI_EMOJI = {
+    "🏠": "beranda", "🛒": "keranjang", "🧾": "pesanan", "🚪": "keluar",
+    "➕": "tambah", "📦": "barang", "👤": "akun", "📊": "ringkasan",
+    "🏪": "kios", "👥": "pembeli",
+}
+
+
+def ikon_ctk(nama, warna, ukuran=22):
+    pil = buat_ikon(nama, ukuran * 3, warna)
+    return ctk.CTkImage(light_image=pil, dark_image=pil, size=(ukuran, ukuran))
 
 
 def logo_ctk(lebar=300):
@@ -206,41 +217,43 @@ class KartuMenu(ctk.CTkFrame):
 
 class NavbarPil(ctk.CTkFrame):
     def __init__(self, master, item, aktif, perintah):
-        lebar = len(item) * 76 + 12
-        super().__init__(master, fg_color=WARNA["gelap"], corner_radius=34,
-                         width=lebar, height=66)
+        lebar = len(item) * 78 + 12
+        super().__init__(master, fg_color=WARNA["putih"], corner_radius=35,
+                         width=lebar, height=72, border_width=2,
+                         border_color=WARNA["pucat"])
         self.pack_propagate(False)
         self.tombol = {}
         for kode, ikon, keterangan in item:
+            nama_ikon = IKON_DARI_EMOJI.get(ikon, ikon)
             wadah = ctk.CTkFrame(self, fg_color="transparent",
                                  corner_radius=24, width=70, height=54)
             wadah.pack(side="left", padx=3, pady=6)
             wadah.pack_propagate(False)
-            lbl_ikon = ctk.CTkLabel(wadah, text=ikon, font=font(18))
+            gambar_aktif = ikon_ctk(nama_ikon, WARNA["putih"])
+            gambar_biasa = ikon_ctk(nama_ikon, WARNA["abu"])
+            lbl_ikon = ctk.CTkLabel(wadah, text="", image=gambar_biasa)
             lbl_teks = ctk.CTkLabel(wadah, text=keterangan, font=font(10))
             if keterangan == "":
-                lbl_ikon.configure(font=font(22))
                 lbl_ikon.pack(expand=True)
             else:
-                lbl_ikon.pack(pady=(5,0))
+                lbl_ikon.pack(pady=(7, 0))
                 lbl_teks.pack()
-            lbl_ikon.pack(pady=(5, 0))
-            lbl_teks = ctk.CTkLabel(wadah, text=keterangan, font=font(10))
-            lbl_teks.pack()
             ikat_klik(wadah, lambda k=kode: perintah(k))
-            self.tombol[kode] = (wadah, lbl_ikon, lbl_teks)
+            self.tombol[kode] = (wadah, lbl_ikon, lbl_teks, gambar_aktif,
+                                 gambar_biasa)
         self.atur_aktif(aktif)
 
     def atur_aktif(self, kode):
-        for k, (wadah, lbl_ikon, lbl_teks) in self.tombol.items():
+        for k, isi in self.tombol.items():
+            wadah, lbl_ikon, lbl_teks, gambar_aktif, gambar_biasa = isi
             if k == kode:
-                wadah.configure(fg_color=WARNA["pucat"])
-                lbl_ikon.configure(text_color=WARNA["gelap"])
-                lbl_teks.configure(text_color=WARNA["gelap"])
+                wadah.configure(fg_color=WARNA["utama"])
+                lbl_ikon.configure(image=gambar_aktif)
+                lbl_teks.configure(text_color=WARNA["putih"])
             else:
                 wadah.configure(fg_color="transparent")
-                lbl_ikon.configure(text_color=WARNA["pucat"])
-                lbl_teks.configure(text_color=WARNA["pucat"])
+                lbl_ikon.configure(image=gambar_biasa)
+                lbl_teks.configure(text_color=WARNA["abu"])
 
     def tempatkan(self):
         self.place(relx=0.5, rely=1.0, y=-16, anchor="s")

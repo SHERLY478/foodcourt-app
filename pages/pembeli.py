@@ -84,7 +84,7 @@ class HalamanPembeli(Halaman):
         teks = (f"🛒  {keranjang.jumlah_total} item  •  "
                 f"{rupiah(keranjang.total)}  •  Lihat keranjang")
         self.strip.configure(text=teks)
-        self.strip.place(relx=0.5, rely=1.0, y=-92, anchor="s")
+        self.strip.place(relx=0.5, rely=1.0, y=-98, anchor="s")
 
     def kosongkan_daftar(self):
         for isi in self.daftar.winfo_children():

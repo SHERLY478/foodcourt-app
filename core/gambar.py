@@ -130,6 +130,84 @@ def buat_logo(lebar=600):
     return gambar
 
 
+def garis_ikon(pena, titik, skala, warna, tebal):
+    daftar = [(x * skala, y * skala) for x, y in titik]
+    pena.line(daftar, fill=warna, width=tebal, joint="curve")
+    jari = tebal / 2
+    for x, y in (daftar[0], daftar[-1]):
+        pena.ellipse([x - jari, y - jari, x + jari, y + jari], fill=warna)
+
+
+def buat_ikon(nama, ukuran=66, warna="#FFFFFF"):
+    besar = 8
+    sisi = ukuran * besar
+    skala = sisi / 24
+    tebal = int(2.2 * skala)
+    kanvas = Image.new("RGBA", (sisi, sisi), (0, 0, 0, 0))
+    pena = ImageDraw.Draw(kanvas)
+
+    if nama == "beranda":
+        garis_ikon(pena, [(3, 11), (12, 3), (21, 11)], skala, warna, tebal)
+        garis_ikon(pena, [(5.5, 10), (5.5, 20.5), (18.5, 20.5), (18.5, 10)],
+                   skala, warna, tebal)
+        garis_ikon(pena, [(10, 20.5), (10, 15), (14, 15), (14, 20.5)],
+                   skala, warna, tebal)
+    elif nama == "keranjang":
+        garis_ikon(pena, [(2, 4), (5, 4), (7.5, 15), (18.5, 15), (21, 7),
+                          (6, 7)], skala, warna, tebal)
+        for x in (9.5, 17):
+            pena.ellipse([(x - 1.7) * skala, 17.8 * skala,
+                          (x + 1.7) * skala, 21.2 * skala], fill=warna)
+    elif nama == "pesanan":
+        pena.rounded_rectangle([5 * skala, 3 * skala, 19 * skala, 21 * skala],
+                               int(2.5 * skala), outline=warna, width=tebal)
+        garis_ikon(pena, [(8.5, 8), (15.5, 8)], skala, warna, tebal)
+        garis_ikon(pena, [(8.5, 12), (15.5, 12)], skala, warna, tebal)
+        garis_ikon(pena, [(8.5, 16), (12.5, 16)], skala, warna, tebal)
+    elif nama == "keluar":
+        garis_ikon(pena, [(10, 4), (5, 4), (5, 20), (10, 20)],
+                   skala, warna, tebal)
+        garis_ikon(pena, [(9, 12), (20, 12)], skala, warna, tebal)
+        garis_ikon(pena, [(16, 8), (20, 12), (16, 16)], skala, warna, tebal)
+    elif nama == "tambah":
+        pena.ellipse([3 * skala, 3 * skala, 21 * skala, 21 * skala],
+                     outline=warna, width=tebal)
+        garis_ikon(pena, [(12, 7.5), (12, 16.5)], skala, warna, tebal)
+        garis_ikon(pena, [(7.5, 12), (16.5, 12)], skala, warna, tebal)
+    elif nama == "barang":
+        garis_ikon(pena, [(12, 3), (20, 7.5), (20, 16.5), (12, 21),
+                          (4, 16.5), (4, 7.5), (12, 3)], skala, warna, tebal)
+        garis_ikon(pena, [(4, 7.5), (12, 12), (20, 7.5)], skala, warna, tebal)
+        garis_ikon(pena, [(12, 12), (12, 21)], skala, warna, tebal)
+    elif nama == "akun":
+        pena.ellipse([8 * skala, 3.5 * skala, 16 * skala, 11.5 * skala],
+                     outline=warna, width=tebal)
+        pena.arc([4 * skala, 13.5 * skala, 20 * skala, 29 * skala],
+                 start=180, end=360, fill=warna, width=tebal)
+    elif nama == "ringkasan":
+        for kiri, atas in ((4.5, 12), (10, 7), (15.5, 3.5)):
+            pena.rounded_rectangle(
+                [kiri * skala, atas * skala, (kiri + 4) * skala, 20.5 * skala],
+                int(1 * skala), fill=warna)
+    elif nama == "kios":
+        garis_ikon(pena, [(3, 9), (5, 4), (19, 4), (21, 9), (3, 9)],
+                   skala, warna, tebal)
+        garis_ikon(pena, [(5, 9), (5, 20.5), (19, 20.5), (19, 9)],
+                   skala, warna, tebal)
+        garis_ikon(pena, [(10, 20.5), (10, 14), (14, 14), (14, 20.5)],
+                   skala, warna, tebal)
+    elif nama == "pembeli":
+        pena.ellipse([5 * skala, 4.5 * skala, 12 * skala, 11.5 * skala],
+                     outline=warna, width=tebal)
+        pena.arc([2 * skala, 14 * skala, 15 * skala, 27 * skala],
+                 start=180, end=360, fill=warna, width=tebal)
+        pena.ellipse([14 * skala, 6 * skala, 19.5 * skala, 11.5 * skala],
+                     outline=warna, width=tebal)
+        pena.arc([13.5 * skala, 15 * skala, 22.5 * skala, 24 * skala],
+                 start=180, end=360, fill=warna, width=tebal)
+    return kanvas.resize((ukuran, ukuran), Image.LANCZOS)
+
+
 def bulatkan(gambar, radius):
     gambar = gambar.convert("RGBA")
     topeng = Image.new("L", gambar.size, 0)
