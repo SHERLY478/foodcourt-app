@@ -4,7 +4,48 @@
       "id": "K01",
       "nama": "Kios 01",
       "sandi": "eb980330$c2e12d415272c79859f7693bbb821e379ec69b56a78be2cec61b181abbe062df",
-      "menu": []
+      "menu": [
+        {
+          "id": "Mb881b5",
+          "nama": "Nasi Goreng",
+          "harga": 15000,
+          "kategori": "Makanan",
+          "stok": null,
+          "foto": "25ba5add98.jpg"
+        },
+        {
+          "id": "M1c36cf",
+          "nama": "Gado-Gado",
+          "harga": 12000,
+          "kategori": "Makanan",
+          "stok": null,
+          "foto": "f7807dcc63.jpg"
+        },
+        {
+          "id": "M3fdca2",
+          "nama": "Ice Chocolate",
+          "harga": 7000,
+          "kategori": "Minuman",
+          "stok": null,
+          "foto": "dabf1b4ebc.jpg"
+        },
+        {
+          "id": "M4044a6",
+          "nama": "Soto Ayam",
+          "harga": 18000,
+          "kategori": "Makanan",
+          "stok": null,
+          "foto": "625d42825e.jpg"
+        },
+        {
+          "id": "Mf04e36",
+          "nama": "Ice Tea",
+          "harga": 4000,
+          "kategori": "Minuman",
+          "stok": null,
+          "foto": "8876f011f8.jpg"
+        }
+      ]
     },
     {
       "id": "K02",
