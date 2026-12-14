@@ -1,2 +1,3 @@
 id_pesanan,antrean,id_pembeli,nama_pembeli,no_hp,id_kios,nama_kios,item_json,total,jam_ambil,status,waktu,rating
 P0001,1,26031554179,Muhammad Khanza Fauqal Fathan Latuharhary,,K01,Kios 01,"[{""id"": ""Mb881b5"", ""nama"": ""Nasi Goreng"", ""harga"": 15000, ""jumlah"": 1, ""catatan"": """"}]",15000,Ambil sekarang,Menunggu pembayaran,2026-12-14 13:15:45,0
+P0002,0,26031554094,Sherly Widya,,K01,Kios 01,"[{""id"": ""Mb881b5"", ""nama"": ""Nasi Goreng"", ""harga"": 15000, ""jumlah"": 1, ""catatan"": """"}, {""id"": ""M3fdca2"", ""nama"": ""Ice Chocolate"", ""harga"": 7000, ""jumlah"": 1, ""catatan"": ""es batunya banyak""}]",22000,14:30,Menunggu konfirmasi,2026-12-14 13:19:22,0
