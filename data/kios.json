@@ -49,21 +49,112 @@
     },
     {
       "id": "K02",
-      "nama": "Kios 02",
-      "sandi": "af7100d2$f8f0e48d4d2f38a1ea20eb8acbf39772da6c34570834eda48e534ba2c91c1bbc",
-      "menu": []
+      "nama": "Kios 02 - Warung Bu Ani",
+      "sandi": "cd8b7101$c92f11f6c2fb41627e50fe0bb895511c7d81c94d4ffeb1f79828399b715ba35e",
+      "menu": [
+        {
+          "id": "Mdd9272",
+          "nama": "Nasi Kuning",
+          "harga": 12000,
+          "kategori": "Makanan",
+          "stok": 20,
+          "foto": "edd228db38.jpg"
+        },
+        {
+          "id": "Mf59674",
+          "nama": "Nasi Campur Telur",
+          "harga": 11000,
+          "kategori": "Makanan",
+          "stok": null,
+          "foto": "f8004be836.jpg"
+        },
+        {
+          "id": "Mb02fa6",
+          "nama": "Es Teler",
+          "harga": 8000,
+          "kategori": "Minuman",
+          "stok": null,
+          "foto": "d7615c84eb.jpg"
+        }
+      ]
     },
     {
       "id": "K03",
       "nama": "Kios 03",
       "sandi": "15f47619$635a70308bffb14fd39726b062b115ed2f67ebf1c8fa66eee499e8161f8fe403",
-      "menu": []
+      "menu": [
+        {
+          "id": "M53c814",
+          "nama": "Es Teh",
+          "harga": 5000,
+          "kategori": "Minuman",
+          "stok": null,
+          "foto": "18c6a64db7.jpg"
+        },
+        {
+          "id": "Mfc03e3",
+          "nama": "Es Garbis",
+          "harga": 7000,
+          "kategori": "Minuman",
+          "stok": null,
+          "foto": "ea6d1bc120.jpg"
+        },
+        {
+          "id": "Mc4c79e",
+          "nama": "Es Cincau",
+          "harga": 6000,
+          "kategori": "Minuman",
+          "stok": null,
+          "foto": "a54965ae35.jpg"
+        },
+        {
+          "id": "M0d5803",
+          "nama": "Bakso",
+          "harga": 10000,
+          "kategori": "Makanan",
+          "stok": null,
+          "foto": "6464fcf3ad.jpg"
+        }
+      ]
     },
     {
       "id": "K04",
       "nama": "Kios 04",
       "sandi": "0e055b47$272d2f581b7391c960bd7e8aed3dccab37f8c9b5dd543cbf5777896474f33266",
-      "menu": []
+      "menu": [
+        {
+          "id": "M355536",
+          "nama": "Basreng Luekoh",
+          "harga": 7000,
+          "kategori": "Snack",
+          "stok": null,
+          "foto": "edc834b15c.jpg"
+        },
+        {
+          "id": "M369110",
+          "nama": "Siomay",
+          "harga": 12000,
+          "kategori": "Snack",
+          "stok": null,
+          "foto": "9021cc5949.jpg"
+        },
+        {
+          "id": "M47ef9c",
+          "nama": "Dimsum Goreng Keju",
+          "harga": 15000,
+          "kategori": "Snack",
+          "stok": null,
+          "foto": "bb38c91531.jpg"
+        },
+        {
+          "id": "M4f3712",
+          "nama": "Es Teler Ice Cream",
+          "harga": 13000,
+          "kategori": "Minuman",
+          "stok": null,
+          "foto": "884c745042.jpg"
+        }
+      ]
     },
     {
       "id": "K05",
