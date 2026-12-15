@@ -44,6 +44,14 @@
           "kategori": "Minuman",
           "stok": null,
           "foto": "8876f011f8.jpg"
+        },
+        {
+          "id": "M899529",
+          "nama": "Es Campur",
+          "harga": 10000,
+          "kategori": "Minuman",
+          "stok": null,
+          "foto": "22b91e1982.jpg"
         }
       ]
     },
