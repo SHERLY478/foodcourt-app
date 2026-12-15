@@ -6,7 +6,7 @@ from widgets import (Banner, Halaman, KolomSandi, NavbarPil, font, galat,
 
 ITEM_NAV = [
     ("admin_ringkasan", "📊", "Summary"),
-    ("admin_kios", "🏪", "By Kiosk"),
+    ("admin_kios", "🏪", "By Outlet"),
     ("admin_pembeli", "👥", "Buyers"),
     ("admin_akun", "👤", "Account"),
 ]
