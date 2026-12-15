@@ -12,7 +12,7 @@ class Aplikasi(ctk.CTk):
         self.title("FoodEsa")
         self.geometry(f"{LEBAR}x{TINGGI}")
         self.resizable(False, False)
-        ctk.set_appearance_mode("light")
+        ctk.set_appearance_mode("light")    
         self.configure(fg_color=WARNA["pucat"])
 
         self.db = Penyimpanan()
