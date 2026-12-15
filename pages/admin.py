@@ -135,13 +135,13 @@ class RingkasanAdmin(HalamanAdmin):
 
 
 class PerKios(HalamanAdmin):
-    judul = "By  Outlet"
+    judul = "By Outlet"
     kode_nav = "admin_kios"
 
     def bangun(self):
         self.id_kios = self.param.get("id_kios")
         if self.id_kios is None:
-            self.kepala("By  Outlet", "Tap an  outlet to see its details")
+            self.kepala("By Outlet", "Tap an outlet to see its details")
         else:
             kios = self.db.cari_kios(self.id_kios)
             self.kepala(kios.nama, f"ID {kios.id_kios}")
