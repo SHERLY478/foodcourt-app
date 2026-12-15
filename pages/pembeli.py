@@ -136,7 +136,7 @@ class Beranda(HalamanPembeli):
     def bangun(self):
         nama_depan = self.app.pengguna.nama.split()[0]
         self.kepala(f"Hi, {nama_depan}", "What would you like to eat today?")
-        self.kolom_cari = kolom_isian(self.banner.isi, "Search  outlets or menu")
+        self.kolom_cari = kolom_isian(self.banner.isi, "Search outlet or menu")
         self.kolom_cari.pack(fill="x")
         self.kolom_cari.bind("<KeyRelease>", lambda event: self.tampilkan())
         self.daftar_gulung()
@@ -205,7 +205,7 @@ class Beranda(HalamanPembeli):
                 if kata in menu.nama.lower():
                     menu_cocok.append((menu, kios))
         if len(kios_cocok) == 0 and len(menu_cocok) == 0:
-            self.teks_kosong("No matching  outlets or menu items")
+            self.teks_kosong("No matching outlet or menu items")
         if len(kios_cocok) > 0:
             self.judul_bagian("Outlets")
             for kios in kios_cocok:
@@ -239,18 +239,14 @@ class Beranda(HalamanPembeli):
 
 
 class MenuKios(HalamanPembeli):
-    judul = "Kiosk Menu"
+    judul = "Outlet Menu"
     kode_nav = "beranda"
 
     def bangun(self):
         self.kios = self.db.cari_kios(self.param["id_kios"])
-        banner = BannerKios(self, self.db, self.kios)
+        banner = BannerKios(self, self.db, self.kios,
+                            kembali=lambda: self.app.pindah("beranda"))
         banner.pack(padx=16, pady=(14, 8))
-        ctk.CTkButton(banner, text="‹", width=38, height=38, corner_radius=19,
-                      fg_color=WARNA["putih"], hover_color=WARNA["pucat"],
-                      text_color=WARNA["merah"], font=font(22, True),
-                      command=lambda: self.app.pindah("beranda")
-                      ).place(x=10, y=10)
         awal = self.param.get("kategori", KATEGORI_MENU[0])
         self.kategori = ChipKategori(self, KATEGORI_MENU, awal,
                                      self.pilih_kategori)
@@ -285,7 +281,7 @@ class MenuKios(HalamanPembeli):
         if keranjang.dari_kios_lain(self.kios.id_kios):
             pesan = (f"Your cart has items from {keranjang.nama_kios}. "
                      f"Clear it and switch to {self.kios.nama}?")
-            if not tanya("Switch  outlet?", pesan):
+            if not tanya("Switch kiosk?", pesan):
                 return
             keranjang.kosongkan()
         berhasil, pesan = keranjang.tambah(self.kios, menu)
@@ -305,7 +301,7 @@ class KeranjangHalaman(HalamanPembeli):
             self.kepala("Cart", "No orders yet")
             ctk.CTkLabel(self, text="Your cart is empty", font=font(15),
                          text_color=WARNA["abu"]).pack(pady=(120, 12))
-            tombol_utama(self, "Browse  outlets",
+            tombol_utama(self, "Browse kiosks",
                          lambda: self.app.pindah("beranda"), width=200).pack()
             self.pasang_navbar()
             return
@@ -410,7 +406,7 @@ class Ringkasan(HalamanPembeli):
         self.jam_ambil = self.param.get("jam_ambil", AMBIL_SEKARANG)
         if keranjang.kosong:
             self.kepala("Order Summary", "Cart is empty")
-            tombol_utama(self, "Browse  outlets",
+            tombol_utama(self, "Browse kiosks",
                          lambda: self.app.pindah("beranda"), width=200
                          ).pack(pady=(120, 0))
             self.pasang_navbar()
@@ -516,7 +512,7 @@ class Pembayaran(HalamanPembeli):
         self.kartu_teks(
             "Order rejected",
             f"Sorry, {p.nama_kios} says the menu you ordered is currently "
-            "unavailable. Please choose another menu item or  outlet.")
+            "unavailable. Please choose another menu item or kiosk.")
         tombol_utama(self.daftar, "Back to home",
                      lambda: self.app.pindah("beranda"), tinggi=48,
                      radius=10).pack(fill="x", padx=10, pady=(8, 0))

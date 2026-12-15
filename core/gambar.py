@@ -64,11 +64,11 @@ def gradasi(ukuran, warna_atas, warna_bawah):
     return gambar
 
 
-def ilustrasi_makanan(nama, kategori, ukuran=(300, 200)):
+def ilustrasi_makanan(nama, kategori, ukuran=(300, 200), posisi=0.5):
     atas, bawah = GRADASI.get(kategori, GRADASI["Makanan"])
     gambar = gradasi(ukuran, atas, bawah)
     pena = ImageDraw.Draw(gambar)
-    tengah = (ukuran[0] // 2, ukuran[1] // 2)
+    tengah = (int(ukuran[0] * posisi), ukuran[1] // 2)
     font = font_emoji(int(min(ukuran) * 0.5))
     if font is not None:
         try:
@@ -217,7 +217,7 @@ def bulatkan(gambar, radius):
     return gambar
 
 
-def muat_gambar(path_foto, nama, kategori, ukuran, radius=18):
+def muat_gambar(path_foto, nama, kategori, ukuran, radius=18, posisi=0.5):
     gambar = None
     if path_foto:
         try:
@@ -226,8 +226,29 @@ def muat_gambar(path_foto, nama, kategori, ukuran, radius=18):
         except (OSError, ValueError):
             gambar = None
     if gambar is None:
-        gambar = ilustrasi_makanan(nama, kategori, ukuran)
+        gambar = ilustrasi_makanan(nama, kategori, ukuran, posisi)
     return bulatkan(gambar, radius)
+
+
+def tambah_tombol_kembali(gambar, pusat, diameter):
+    besar = 4
+    lebar, tinggi = gambar.size
+    lapisan = Image.new("RGBA", (lebar * besar, tinggi * besar), (0, 0, 0, 0))
+    pena = ImageDraw.Draw(lapisan)
+    cx = pusat[0] * besar
+    cy = pusat[1] * besar
+    r = diameter * besar / 2
+    pena.ellipse([cx - r, cy - r, cx + r, cy + r], fill=WARNA["putih"])
+    titik = [(cx + r * 0.16, cy - r * 0.42), (cx - r * 0.2, cy),
+             (cx + r * 0.16, cy + r * 0.42)]
+    tebal = int(r * 0.2)
+    pena.line(titik, fill=WARNA["merah"], width=tebal, joint="curve")
+    jari = tebal / 2
+    for x, y in (titik[0], titik[-1]):
+        pena.ellipse([x - jari, y - jari, x + jari, y + jari],
+                     fill=WARNA["merah"])
+    lapisan = lapisan.resize((lebar, tinggi), Image.LANCZOS)
+    return Image.alpha_composite(gambar.convert("RGBA"), lapisan)
 
 
 def buat_qr(teks, ukuran=260):

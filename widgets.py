@@ -2,7 +2,8 @@ import customtkinter as ctk
 from tkinter import messagebox
 
 from core.config import FONT_UTAMA, WARNA, rupiah, tampil
-from core.gambar import buat_ikon, buat_logo, muat_gambar
+from core.gambar import (buat_ikon, buat_logo, muat_gambar,
+                         tambah_tombol_kembali)
 
 
 def font(ukuran=14, tebal=False):
@@ -181,12 +182,29 @@ class KartuKios(ctk.CTkFrame):
 
 
 class BannerKios(ctk.CTkFrame):
-    def __init__(self, master, db, kios, lebar=358):
+    def __init__(self, master, db, kios, lebar=358, kembali=None):
         super().__init__(master, fg_color="transparent")
-        self.gambar = gambar_ctk(db, None, kios.nama, "Kios", (lebar, 130), 26)
-        ctk.CTkLabel(self, image=self.gambar, text=kios.nama,
-                     compound="center", font=font(24, True),
-                     text_color=WARNA["putih"]).pack()
+        self.lebar = lebar
+        self.kembali = kembali
+        # gambar dibuat 2x lebih besar supaya tajam, ikon digeser ke kanan
+        pil = muat_gambar(db.path_foto(None), kios.nama, "Kios",
+                          (lebar * 2, 260), 52, posisi=0.84)
+        if kembali is not None:
+            pil = tambah_tombol_kembali(pil, (58, 58), 76)
+        self.gambar = ctk.CTkImage(light_image=pil, dark_image=pil,
+                                   size=(lebar, 130))
+        self.label = ctk.CTkLabel(self, image=self.gambar, text=kios.nama,
+                                  compound="center", font=font(24, True),
+                                  text_color=WARNA["putih"])
+        self.label.pack()
+        if kembali is not None:
+            self.label.bind("<Button-1>", self.klik, add="+")
+
+    def klik(self, event):
+        x = event.x / max(event.widget.winfo_width(), 1) * self.lebar
+        y = event.y / max(event.widget.winfo_height(), 1) * 130
+        if (x - 29) ** 2 + (y - 29) ** 2 <= 22 ** 2:
+            self.kembali()
 
 
 class KartuMenu(ctk.CTkFrame):
@@ -217,17 +235,19 @@ class KartuMenu(ctk.CTkFrame):
 
 class NavbarPil(ctk.CTkFrame):
     def __init__(self, master, item, aktif, perintah):
-        lebar = len(item) * 78 + 12
+        lebar = len(item) * 76 + 30
         super().__init__(master, fg_color=WARNA["putih"], corner_radius=35,
                          width=lebar, height=72, border_width=2,
                          border_color=WARNA["pucat"])
         self.pack_propagate(False)
         self.tombol = {}
-        for kode, ikon, keterangan in item:
+        for nomor, (kode, ikon, keterangan) in enumerate(item):
             nama_ikon = IKON_DARI_EMOJI.get(ikon, ikon)
             wadah = ctk.CTkFrame(self, fg_color="transparent",
-                                 corner_radius=24, width=70, height=54)
-            wadah.pack(side="left", padx=3, pady=6)
+                                 corner_radius=27, width=70, height=54)
+            kiri = 18 if nomor == 0 else 3
+            kanan = 18 if nomor == len(item) - 1 else 3
+            wadah.pack(side="left", padx=(kiri, kanan), pady=6)
             wadah.pack_propagate(False)
             gambar_aktif = ikon_ctk(nama_ikon, WARNA["putih"])
             gambar_biasa = ikon_ctk(nama_ikon, WARNA["abu"])
