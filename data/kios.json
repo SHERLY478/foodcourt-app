@@ -2,7 +2,7 @@
   "kios": [
     {
       "id": "K01",
-      "nama": "Kios 01",
+      "nama": "Outlet 01",
       "sandi": "eb980330$c2e12d415272c79859f7693bbb821e379ec69b56a78be2cec61b181abbe062df",
       "menu": [
         {
@@ -49,7 +49,7 @@
     },
     {
       "id": "K02",
-      "nama": "Kios 02 - Warung Bu Ani",
+      "nama": "Outlet 02 - Warung Bu Ani",
       "sandi": "cd8b7101$c92f11f6c2fb41627e50fe0bb895511c7d81c94d4ffeb1f79828399b715ba35e",
       "menu": [
         {
@@ -80,7 +80,7 @@
     },
     {
       "id": "K03",
-      "nama": "Kios 03",
+      "nama": "Outlet 03",
       "sandi": "15f47619$635a70308bffb14fd39726b062b115ed2f67ebf1c8fa66eee499e8161f8fe403",
       "menu": [
         {
@@ -119,7 +119,7 @@
     },
     {
       "id": "K04",
-      "nama": "Kios 04",
+      "nama": "Outlet 04",
       "sandi": "0e055b47$272d2f581b7391c960bd7e8aed3dccab37f8c9b5dd543cbf5777896474f33266",
       "menu": [
         {
@@ -158,37 +158,37 @@
     },
     {
       "id": "K05",
-      "nama": "Kios 05",
+      "nama": "Outlet 05",
       "sandi": "b7abc342$5e965617078bf3152e3edb4c055dd6bcd4ba21e91eff0fb02a3df6e15f3e73a6",
       "menu": []
     },
     {
       "id": "K06",
-      "nama": "Kios 06",
+      "nama": "Outlet 06",
       "sandi": "cfde57ec$8cadbd21a77e82ef967278adcf791a3e0530f0919c3a9dc5f187543d8c500bd5",
       "menu": []
     },
     {
       "id": "K07",
-      "nama": "Kios 07",
+      "nama": "Outlet 07",
       "sandi": "a4e6232c$36a6d8211af79a1598b07f946bcde00316aa6acc325b53b938e2b90e1fa8b66e",
       "menu": []
     },
     {
       "id": "K08",
-      "nama": "Kios 08",
+      "nama": "Outlet 08",
       "sandi": "7bcfa425$b6e2b4918eec893d80e9a03016dd6f621c52d081f7fb531a68c12c64062caf0b",
       "menu": []
     },
     {
       "id": "K09",
-      "nama": "Kios 09",
+      "nama": "Outlet 09",
       "sandi": "5fb07218$57f9b65b0ef868746a66324f3174b05382a1507cf74f518ce103a419d5b8ec7c",
       "menu": []
     },
     {
       "id": "K10",
-      "nama": "Kios 10",
+      "nama": "Outlet 10",
       "sandi": "3ffbe2a3$1f5b23cb31618a2ed946c5cee26d532e321f6964cf566f94a62c0b11c5842cfd",
       "menu": []
     }
