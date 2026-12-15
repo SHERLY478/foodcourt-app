@@ -301,7 +301,7 @@ class KeranjangHalaman(HalamanPembeli):
             self.kepala("Cart", "No orders yet")
             ctk.CTkLabel(self, text="Your cart is empty", font=font(15),
                          text_color=WARNA["abu"]).pack(pady=(120, 12))
-            tombol_utama(self, "Browse kiosks",
+            tombol_utama(self, "Browse outlet",
                          lambda: self.app.pindah("beranda"), width=200).pack()
             self.pasang_navbar()
             return
