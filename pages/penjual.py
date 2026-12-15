@@ -6,7 +6,7 @@ import customtkinter as ctk
 
 from core.config import (ALUR_STATUS, DITOLAK, JEDA_REFRESH_MS, KATEGORI_MENU,
                          MENUNGGU_BAYAR, MENUNGGU_KONFIRMASI, SELESAI, WARNA,
-                         rupiah)
+                         rupiah, tampil)
 from core.gambar import muat_gambar
 from widgets import (Banner, ChipKategori, Halaman, KolomSandi, NavbarPil,
                      font, galat, gambar_ctk, info, kolom_isian, tanya,
@@ -44,14 +44,14 @@ class HalamanPenjual(Halaman):
 
 
 class PesananPenjual(HalamanPenjual):
-    judul = "Pesanan"
+    judul = "Orders"
     kode_nav = "penjual_pesanan"
 
     def bangun(self):
         self.id_after = None
         self.tanda = None
-        self.kepala("Pesanan", self.app.pengguna.nama)
-        ctk.CTkLabel(self.banner.isi, text="Omzet hari ini", font=font(12),
+        self.kepala("Orders", self.app.pengguna.nama)
+        ctk.CTkLabel(self.banner.isi, text="Today's revenue", font=font(12),
                      text_color=WARNA["pucat"], anchor="w").pack(fill="x")
         self.label_omzet = ctk.CTkLabel(self.banner.isi, text="",
                                         font=font(26, True),
@@ -80,7 +80,7 @@ class PesananPenjual(HalamanPenjual):
         for isi in self.daftar.winfo_children():
             isi.destroy()
         if len(pesanan) == 0:
-            self.teks_kosong("Belum ada pesanan")
+            self.teks_kosong("No orders yet")
         for p in pesanan:
             self.kartu_pesanan(p)
         self.spasi_bawah()
@@ -92,19 +92,19 @@ class PesananPenjual(HalamanPenjual):
 
         atas = ctk.CTkFrame(kartu, fg_color="transparent")
         atas.pack(fill="x", padx=14, pady=(12, 0))
-        ctk.CTkLabel(atas, text=f"Antrean {p.teks_antrean()}  •  {p.id_pesanan}",
+        ctk.CTkLabel(atas, text=f"Queue {p.teks_antrean()}  •  {p.id_pesanan}",
                      font=font(15, True), text_color=WARNA["tua"]
                      ).pack(side="left")
         warna = WARNA["utama"]
         if p.status == SELESAI or p.status == DITOLAK:
             warna = WARNA["abu"]
-        ctk.CTkLabel(atas, text=p.status, font=font(12, True),
+        ctk.CTkLabel(atas, text=tampil(p.status), font=font(12, True),
                      text_color=warna).pack(side="right")
 
         pembeli = p.nama_pembeli
         if p.no_hp != "":
             pembeli += " (" + p.no_hp + ")"
-        ctk.CTkLabel(kartu, text=f"{pembeli}  •  Ambil: {p.jam_ambil}",
+        ctk.CTkLabel(kartu, text=f"{pembeli}  •  Pickup: {p.jam_ambil}",
                      font=font(12), text_color=WARNA["abu"], anchor="w"
                      ).pack(fill="x", padx=14)
 
@@ -112,7 +112,7 @@ class PesananPenjual(HalamanPenjual):
         for i in p.item:
             isi += f"{i.jumlah}x {i.nama}  -  {rupiah(i.subtotal)}\n"
             if i.catatan != "":
-                isi += f"     Catatan: {i.catatan}\n"
+                isi += f"     Note: {i.catatan}\n"
         ctk.CTkLabel(kartu, text=isi.strip(), font=font(13),
                      text_color=WARNA["tua"], anchor="w", justify="left",
                      wraplength=300).pack(fill="x", padx=14, pady=(8, 4))
@@ -121,26 +121,26 @@ class PesananPenjual(HalamanPenjual):
                      anchor="w").pack(fill="x", padx=14, pady=(0, 4))
         if p.rating > 0:
             bintang = "★" * p.rating + "☆" * (5 - p.rating)
-            ctk.CTkLabel(kartu, text="Penilaian " + bintang, font=font(13),
+            ctk.CTkLabel(kartu, text="Rating " + bintang, font=font(13),
                          text_color=WARNA["muda"], anchor="w"
                          ).pack(fill="x", padx=14)
 
         if p.status == MENUNGGU_KONFIRMASI:
             bawah = ctk.CTkFrame(kartu, fg_color="transparent")
             bawah.pack(fill="x", padx=14, pady=(6, 14))
-            tombol_utama(bawah, "Ada",
+            tombol_utama(bawah, "Available",
                          lambda i=p.id_pesanan: self.jawab(i, True),
                          tinggi=40, radius=10, width=150
                          ).pack(side="left", padx=(0, 8))
-            tombol_garis(bawah, "Tidak ada",
+            tombol_garis(bawah, "Unavailable",
                          lambda i=p.id_pesanan: self.jawab(i, False),
                          tinggi=40, radius=10, width=150).pack(side="left")
         elif p.status == MENUNGGU_BAYAR:
-            ctk.CTkLabel(kartu, text="Menunggu pembeli membayar lewat QRIS",
+            ctk.CTkLabel(kartu, text="Waiting for the buyer to pay via QRIS",
                          font=font(12), text_color=WARNA["abu"], anchor="w"
                          ).pack(fill="x", padx=14, pady=(2, 14))
         elif p.status in ALUR_STATUS:
-            tombol_utama(kartu, "Ubah ke " + ALUR_STATUS[p.status],
+            tombol_utama(kartu, "Change to " + tampil(ALUR_STATUS[p.status]),
                          lambda i=p.id_pesanan: self.naikkan(i),
                          tinggi=40, radius=10
                          ).pack(fill="x", padx=14, pady=(6, 14))
@@ -161,30 +161,30 @@ class PesananPenjual(HalamanPenjual):
 
 
 class TambahMenu(HalamanPenjual):
-    judul = "Tambah Menu"
+    judul = "Add Menu"
     kode_nav = "penjual_tambah"
 
     def bangun(self):
         self.path_foto = None
-        self.kepala("Tambah Menu", "Posting menu baru ke kiosmu")
+        self.kepala("Add Menu", "Post a new menu item to your  outlet")
         self.daftar_gulung()
 
-        self.kolom_nama = kolom_isian(self.daftar, "Nama menu")
+        self.kolom_nama = kolom_isian(self.daftar, "Menu name")
         self.kolom_nama.pack(fill="x", padx=14, pady=(14, 8))
-        self.kolom_harga = kolom_isian(self.daftar, "Harga (angka, contoh 15000)")
+        self.kolom_harga = kolom_isian(self.daftar, "Price (numbers only, e.g. 15000)")
         self.kolom_harga.pack(fill="x", padx=14, pady=(0, 8))
         self.kolom_stok = kolom_isian(self.daftar,
-                                      "Stok (kosongkan bila tidak dibatasi)")
+                                      "Stock (leave empty if unlimited)")
         self.kolom_stok.pack(fill="x", padx=14, pady=(0, 8))
 
         self.kategori = ChipKategori(self.daftar, KATEGORI_MENU,
                                      KATEGORI_MENU[0], lambda nama: None)
         self.kategori.pack(anchor="w", padx=11, pady=(0, 10))
 
-        tombol_garis(self.daftar, "Pilih foto", self.pilih_foto, tinggi=44,
+        tombol_garis(self.daftar, "Choose photo", self.pilih_foto, tinggi=44,
                      radius=10).pack(fill="x", padx=14)
         self.label_foto = ctk.CTkLabel(
-            self.daftar, text="Belum ada foto, otomatis memakai ilustrasi",
+            self.daftar, text="No photo yet, an illustration will be used",
             font=font(12), text_color=WARNA["abu"])
         self.label_foto.pack(pady=(6, 0))
         self.pratinjau = ctk.CTkLabel(self.daftar, text="")
@@ -195,15 +195,15 @@ class TambahMenu(HalamanPenjual):
                                         text_color=WARNA["utama"],
                                         wraplength=320)
         self.label_pesan.pack()
-        tombol_utama(self.daftar, "Posting", self.posting, tinggi=50,
+        tombol_utama(self.daftar, "Post", self.posting, tinggi=50,
                      radius=10).pack(fill="x", padx=14, pady=(4, 0))
         self.spasi_bawah()
         self.pasang_navbar()
 
     def pilih_foto(self):
         path = filedialog.askopenfilename(
-            title="Pilih foto menu",
-            filetypes=[("Gambar", "*.png *.jpg *.jpeg *.webp *.gif")])
+            title="Choose menu photo",
+            filetypes=[("Images", "*.png *.jpg *.jpeg *.webp *.gif")])
         if path == "":
             return
         self.path_foto = path
@@ -219,19 +219,19 @@ class TambahMenu(HalamanPenjual):
             self.kolom_harga.get(), self.kolom_stok.get(),
             self.kategori.aktif, self.path_foto)
         if berhasil:
-            info("Berhasil", pesan)
+            info("Success", pesan)
             self.app.pindah("penjual_tambah")
         else:
             self.label_pesan.configure(text=pesan)
 
 
 class BarangPenjual(HalamanPenjual):
-    judul = "Barang"
+    judul = "Items"
     kode_nav = "penjual_barang"
 
     def bangun(self):
         self.gambar_daftar = []
-        self.kepala("Barang", "Daftar menu di kiosmu")
+        self.kepala("Items", "Menu list at your  outlet")
         self.daftar_gulung()
         self.pasang_navbar()
         self.tampilkan()
@@ -242,7 +242,7 @@ class BarangPenjual(HalamanPenjual):
         self.gambar_daftar = []
         kios = self.db.cari_kios(self.app.pengguna.id_kios)
         if len(kios.daftar_menu) == 0:
-            self.teks_kosong("Belum ada menu. Tambahkan lewat tombol ➕")
+            self.teks_kosong("No menu yet. Add one with the ➕ button")
         for menu in kios.daftar_menu:
             self.baris_menu(menu)
         self.spasi_bawah()
@@ -256,36 +256,36 @@ class BarangPenjual(HalamanPenjual):
         self.gambar_daftar.append(gambar)
         ctk.CTkLabel(baris, image=gambar, text="", fg_color="transparent"
                      ).pack(side="left", padx=10, pady=10)
-        tombol_garis(baris, "Hapus", lambda m=menu: self.hapus(m), tinggi=34,
+        tombol_garis(baris, "Delete", lambda m=menu: self.hapus(m), tinggi=34,
                      radius=10, width=70).pack(side="right", padx=10)
         teks = ctk.CTkFrame(baris, fg_color="transparent")
         teks.pack(side="left", fill="x", expand=True)
         ctk.CTkLabel(teks, text=menu.nama, font=font(14, True),
                      text_color=WARNA["tua"], anchor="w").pack(fill="x")
-        ctk.CTkLabel(teks, text=f"{menu.kategori}  •  {rupiah(menu.harga)}",
+        ctk.CTkLabel(teks, text=f"{tampil(menu.kategori)}  •  {rupiah(menu.harga)}",
                      font=font(12), text_color=WARNA["utama"], anchor="w"
                      ).pack(fill="x")
         ctk.CTkLabel(teks, text=menu.teks_stok(), font=font(12),
                      text_color=WARNA["abu"], anchor="w").pack(fill="x")
 
     def hapus(self, menu):
-        if tanya("Hapus menu", f"Hapus {menu.nama} dari kiosmu?"):
+        if tanya("Delete menu", f"Delete {menu.nama} from your  outlet?"):
             self.db.hapus_menu(self.app.pengguna.id_kios, menu.id_menu)
             self.tampilkan()
 
 
 class AkunPenjual(HalamanPenjual):
-    judul = "Akun"
+    judul = "Account"
     kode_nav = "penjual_akun"
 
     def bangun(self):
         kios = self.app.pengguna
-        self.kepala("Akun", f"{kios.nama}  •  {kios.id_kios}")
+        self.kepala("Account", f"{kios.nama}  •  {kios.id_kios}")
         self.daftar_gulung()
         self.bagian_nama()
         self.bagian_sandi()
         self.bagian_rekap()
-        tombol_garis(self.daftar, "Keluar", self.app.keluar, tinggi=46,
+        tombol_garis(self.daftar, "Log out", self.app.keluar, tinggi=46,
                      radius=10).pack(fill="x", padx=14, pady=(8, 0))
         self.spasi_bawah()
         self.pasang_navbar()
@@ -300,58 +300,58 @@ class AkunPenjual(HalamanPenjual):
         return kartu
 
     def bagian_nama(self):
-        kartu = self.kartu("Nama kios")
-        self.kolom_nama = kolom_isian(kartu, "Nama kios")
+        kartu = self.kartu("Kiosk name")
+        self.kolom_nama = kolom_isian(kartu, "Kiosk name")
         self.kolom_nama.insert(0, self.app.pengguna.nama)
         self.kolom_nama.pack(fill="x", padx=14, pady=(0, 8))
-        tombol_utama(kartu, "Simpan nama", self.simpan_nama, tinggi=42,
+        tombol_utama(kartu, "Save name", self.simpan_nama, tinggi=42,
                      radius=10).pack(fill="x", padx=14, pady=(0, 14))
 
     def simpan_nama(self):
         berhasil, pesan = self.db.ganti_nama_kios(self.app.pengguna,
                                                   self.kolom_nama.get())
         if berhasil:
-            info("Berhasil", pesan)
+            info("Success", pesan)
             self.app.pindah("penjual_akun")
         else:
             galat(pesan)
 
     def bagian_sandi(self):
-        kartu = self.kartu("Ganti kata sandi")
-        self.sandi_lama = KolomSandi(kartu, "Kata sandi lama")
+        kartu = self.kartu("Change password")
+        self.sandi_lama = KolomSandi(kartu, "Current password")
         self.sandi_lama.pack(fill="x", padx=14, pady=(0, 8))
-        self.sandi_baru = KolomSandi(kartu, "Kata sandi baru (6 karakter)")
+        self.sandi_baru = KolomSandi(kartu, "New password (6 characters)")
         self.sandi_baru.pack(fill="x", padx=14, pady=(0, 8))
-        tombol_utama(kartu, "Simpan kata sandi", self.simpan_sandi, tinggi=42,
+        tombol_utama(kartu, "Save password", self.simpan_sandi, tinggi=42,
                      radius=10).pack(fill="x", padx=14, pady=(0, 14))
 
     def simpan_sandi(self):
         berhasil, pesan = self.db.ganti_sandi(
             self.app.pengguna, self.sandi_lama.ambil(), self.sandi_baru.ambil())
         if berhasil:
-            info("Berhasil", pesan)
+            info("Success", pesan)
             self.sandi_lama.kosongkan()
             self.sandi_baru.kosongkan()
         else:
             galat(pesan)
 
     def bagian_rekap(self):
-        kartu = self.kartu("Rekap penjualan")
-        ChipKategori(kartu, ("Hari ini", "7 hari", "Bulan ini"), "Hari ini",
+        kartu = self.kartu("Sales summary")
+        ChipKategori(kartu, ("Today", "7 days", "This month"), "Today",
                      self.pilih_rentang).pack(anchor="w", padx=11, pady=(0, 8))
         baris = ctk.CTkFrame(kartu, fg_color="transparent")
         baris.pack(fill="x", padx=14, pady=(0, 8))
-        self.kolom_awal = kolom_isian(baris, "Dari (YYYY-MM-DD)", width=150)
+        self.kolom_awal = kolom_isian(baris, "From (YYYY-MM-DD)", width=150)
         self.kolom_awal.pack(side="left")
-        self.kolom_akhir = kolom_isian(baris, "Sampai (YYYY-MM-DD)", width=150)
+        self.kolom_akhir = kolom_isian(baris, "To (YYYY-MM-DD)", width=150)
         self.kolom_akhir.pack(side="right")
-        tombol_utama(kartu, "Lihat rekap", self.lihat_rekap, tinggi=42,
+        tombol_utama(kartu, "View summary", self.lihat_rekap, tinggi=42,
                      radius=10).pack(fill="x", padx=14, pady=(0, 8))
         self.hasil_rekap = ctk.CTkLabel(kartu, text="", font=font(13),
                                         text_color=WARNA["tua"], anchor="w",
                                         justify="left", wraplength=300)
         self.hasil_rekap.pack(fill="x", padx=14, pady=(0, 14))
-        self.pilih_rentang("Hari ini")
+        self.pilih_rentang("Today")
 
     def isi_kolom(self, kolom, teks):
         kolom.delete(0, "end")
@@ -359,9 +359,9 @@ class AkunPenjual(HalamanPenjual):
 
     def pilih_rentang(self, nama):
         hari_ini = date.today()
-        if nama == "Hari ini":
+        if nama == "Today":
             awal = hari_ini
-        elif nama == "7 hari":
+        elif nama == "7 days":
             awal = hari_ini - timedelta(days=6)
         else:
             awal = hari_ini.replace(day=1)
@@ -374,14 +374,14 @@ class AkunPenjual(HalamanPenjual):
             awal = date.fromisoformat(self.kolom_awal.get().strip())
             akhir = date.fromisoformat(self.kolom_akhir.get().strip())
         except ValueError:
-            galat("Format tanggal harus YYYY-MM-DD, contoh 2026-12-09")
+            galat("Date format must be YYYY-MM-DD, e.g. 2026-12-09")
             return
         if awal > akhir:
-            galat("Tanggal awal tidak boleh setelah tanggal akhir")
+            galat("The start date cannot be after the end date")
             return
         hasil = self.db.rekap_penjual(self.app.pengguna.id_kios, awal, akhir)
-        teks = f"Omzet: {rupiah(hasil['omzet'])}\n"
-        teks += f"Pesanan terjual: {hasil['jumlah']}"
+        teks = f"Revenue: {rupiah(hasil['omzet'])}\n"
+        teks += f"Orders sold: {hasil['jumlah']}"
         for nama, porsi, uang in hasil["per_menu"]:
-            teks += f"\n- {nama}: {porsi} porsi, {rupiah(uang)}"
+            teks += f"\n- {nama}: {porsi} portions, {rupiah(uang)}"
         self.hasil_rekap.configure(text=teks)

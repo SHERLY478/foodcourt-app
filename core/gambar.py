@@ -258,16 +258,16 @@ def buat_struk(pesanan, path_simpan):
     pena.rectangle([0, 0, lebar, 110], fill=WARNA["utama"])
     pena.text((lebar // 2, 42), "FoodEsa", font=f_judul, fill=WARNA["putih"],
               anchor="mm")
-    pena.text((lebar // 2, 78), "Struk Pembelian", font=f_biasa,
+    pena.text((lebar // 2, 78), "Purchase Receipt", font=f_biasa,
               fill=WARNA["pucat"], anchor="mm")
 
     y = 130
-    keterangan = [("Kios", pesanan.nama_kios),
-                  ("No. antrean", pesanan.teks_antrean()),
-                  ("Pesanan", pesanan.id_pesanan),
-                  ("Tanggal", pesanan.waktu),
-                  ("Jam ambil", pesanan.jam_ambil),
-                  ("Pembeli", pesanan.nama_pembeli)]
+    keterangan = [("Kiosk", pesanan.nama_kios),
+                  ("Queue no.", pesanan.teks_antrean()),
+                  ("Order ID", pesanan.id_pesanan),
+                  ("Date", pesanan.waktu),
+                  ("Pickup time", pesanan.jam_ambil),
+                  ("Buyer", pesanan.nama_pembeli)]
     for kiri, kanan in keterangan:
         pena.text((tepi, y), kiri, font=f_biasa, fill=WARNA["abu"])
         pena.text((lebar - tepi, y), kanan, font=f_tebal, fill=WARNA["tua"],
@@ -284,7 +284,7 @@ def buat_struk(pesanan, path_simpan):
                   fill=WARNA["tua"], anchor="ra")
         y += 26
         if i.catatan:
-            pena.text((tepi + 12, y), "Catatan: " + i.catatan, font=f_kecil,
+            pena.text((tepi + 12, y), "Note: " + i.catatan, font=f_kecil,
                       fill=WARNA["abu"])
             y += 26
 
@@ -298,10 +298,10 @@ def buat_struk(pesanan, path_simpan):
     y += 40
     pena.rounded_rectangle([tepi, y, lebar - tepi, y + 40], 20,
                            fill=WARNA["pucat"])
-    pena.text((lebar // 2, y + 20), "LUNAS - QRIS (simulasi)", font=f_tebal,
+    pena.text((lebar // 2, y + 20), "PAID - QRIS (simulated)", font=f_tebal,
               fill=WARNA["merah"], anchor="mm")
     y += 62
-    pena.text((lebar // 2, y), "Tunjukkan struk ini saat mengambil pesanan",
+    pena.text((lebar // 2, y), "Show this receipt when picking up your order",
               font=f_kecil, fill=WARNA["abu"], anchor="mm")
 
     gambar = gambar.crop((0, 0, lebar, y + 30))

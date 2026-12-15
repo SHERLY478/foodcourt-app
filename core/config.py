@@ -49,7 +49,22 @@ ALUR_STATUS = {DIBAYAR: DIPROSES, DIPROSES: SIAP, SIAP: SELESAI}
 STATUS_TERJUAL = (DIBAYAR, DIPROSES, SIAP, SELESAI)
 
 JEDA_REFRESH_MS = 3000
-AMBIL_SEKARANG = "Ambil sekarang"
+AMBIL_SEKARANG = "Pickup now"
+
+# Nilai di bawah ini tetap disimpan dalam bahasa Indonesia (file data & perbandingan),
+# hanya TAMPILANNYA yang diterjemahkan lewat tampil().
+TERJEMAH = {
+    "Mahasiswa": "Student", "Dosen": "Lecturer",
+    "Makanan": "Food", "Minuman": "Drinks", "Snack": "Snacks",
+    "Menunggu konfirmasi": "Awaiting confirmation",
+    "Menunggu pembayaran": "Awaiting payment",
+    "Ditolak": "Rejected", "Dibayar": "Paid", "Diproses": "Preparing",
+    "Siap diambil": "Ready for pickup", "Selesai": "Completed",
+}
+
+
+def tampil(teks):
+    return TERJEMAH.get(teks, teks)
 
 
 def rupiah(angka):

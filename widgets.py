@@ -1,7 +1,7 @@
 import customtkinter as ctk
 from tkinter import messagebox
 
-from core.config import FONT_UTAMA, WARNA, rupiah
+from core.config import FONT_UTAMA, WARNA, rupiah, tampil
 from core.gambar import buat_ikon, buat_logo, muat_gambar
 
 
@@ -16,7 +16,7 @@ def info(judul, pesan):
 
 
 def galat(pesan):
-    messagebox.showerror("Perhatian", pesan)
+    messagebox.showerror("Notice", pesan)
 
 
 def tanya(judul, pesan):
@@ -87,13 +87,13 @@ def kolom_isian(master, placeholder, **opsi):
 
 
 class KolomSandi(ctk.CTkFrame):
-    def __init__(self, master, placeholder="Kata sandi"):
+    def __init__(self, master, placeholder="Password"):
         super().__init__(master, fg_color="transparent")
         self.tampak = False
         self.kolom = kolom_isian(self, placeholder, show="•")
         self.kolom.pack(side="left", fill="x", expand=True)
         self.tombol = ctk.CTkButton(
-            self, text="Lihat", width=62, height=44, corner_radius=14,
+            self, text="Show", width=62, height=44, corner_radius=14,
             font=font(12, True), fg_color=WARNA["pucat"],
             hover_color=WARNA["muda"], text_color=WARNA["merah"],
             command=self.ubah)
@@ -103,10 +103,10 @@ class KolomSandi(ctk.CTkFrame):
         self.tampak = not self.tampak
         if self.tampak:
             self.kolom.configure(show="")
-            self.tombol.configure(text="Sembunyi")
+            self.tombol.configure(text="Hide")
         else:
             self.kolom.configure(show="•")
-            self.tombol.configure(text="Lihat")
+            self.tombol.configure(text="Show")
 
     def ambil(self):
         return self.kolom.get()
@@ -139,7 +139,7 @@ class ChipKategori(ctk.CTkFrame):
         self.tombol = {}
         for nama in daftar:
             tombol = ctk.CTkButton(
-                self, text=nama, width=92, height=36, corner_radius=18,
+                self, text=tampil(nama), width=92, height=36, corner_radius=18,
                 font=font(13, True), command=lambda n=nama: self.pilih(n))
             tombol.pack(side="left", padx=3)
             self.tombol[nama] = tombol
@@ -272,9 +272,9 @@ class Halaman(ctk.CTkFrame):
     def bangun(self):
         ctk.CTkLabel(self, text=self.judul, font=font(22, True),
                      text_color=WARNA["tua"]).pack(pady=(240, 6))
-        ctk.CTkLabel(self, text="Halaman ini belum dibuat", font=font(14),
+        ctk.CTkLabel(self, text="This page has not been built yet", font=font(14),
                      text_color=WARNA["abu"]).pack()
-        tombol_utama(self, "Kembali ke awal",
+        tombol_utama(self, "Back to start",
                      lambda: self.app.pindah("splash"), width=200
                      ).pack(pady=20)
 

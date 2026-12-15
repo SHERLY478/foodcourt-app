@@ -5,15 +5,15 @@ from widgets import (ChipKategori, Halaman, KolomSandi, font, info,
                      kolom_isian, logo_ctk, tombol_utama)
 
 PETUNJUK_ID = {
-    "Mahasiswa": "Masukkan NIM (11 angka)",
-    "Dosen": "Masukkan NIDN atau NIP (10 atau 18 angka)",
+    "Mahasiswa": "Enter your NIM (11 digits)",
+    "Dosen": "Enter your NIDN or NIP (10 or 18 digits)",
 }
 
 
 class Splash(Halaman):
     judul = "FoodEsa"
     SAPAAN = "Welcome to FoodEsa!"
-    PENJELASAN = ("Skip the queue. Order from your favorite campus kiosks, "
+    PENJELASAN = ("Skip the queue. Order from your favorite campus  outlets, "
                   "pay with QRIS, and pick up when it's ready.")
 
     def bangun(self):
@@ -71,11 +71,11 @@ class HalamanAuth(Halaman):
 
 
 class Daftar(HalamanAuth):
-    judul = "Buat Akun"
+    judul = "Create Account"
 
     def bangun(self):
-        self.kepala("Buat Akun", "Isi data dirimu untuk mendaftar")
-        self.kolom_nama = kolom_isian(self.formulir, "Nama lengkap")
+        self.kepala("Create Account", "Fill in your details to sign up")
+        self.kolom_nama = kolom_isian(self.formulir, "Full name")
         self.kolom_nama.pack(fill="x", pady=(0, 10))
         self.kategori = ChipKategori(self.formulir, KATEGORI_PENGGUNA,
                                      KATEGORI_PENGGUNA[0], self.ganti_kategori)
@@ -86,12 +86,12 @@ class Daftar(HalamanAuth):
         self.petunjuk.pack(fill="x")
         self.kolom_id = kolom_isian(self.formulir, "NIM / NIDN / NIP")
         self.kolom_id.pack(fill="x", pady=(2, 10))
-        self.kolom_sandi = KolomSandi(self.formulir, "Kata sandi (6 karakter)")
+        self.kolom_sandi = KolomSandi(self.formulir, "Password (6 characters)")
         self.kolom_sandi.pack(fill="x", pady=(0, 6))
         self.buat_pesan()
-        tombol_utama(self.formulir, "Daftar", self.proses, tinggi=50,
+        tombol_utama(self.formulir, "Sign Up", self.proses, tinggi=50,
                      radius=10).pack(fill="x")
-        self.tautan_bawah("Sudah punya akun? Masuk", "masuk")
+        self.tautan_bawah("Already have an account? Login", "masuk")
 
     def ganti_kategori(self, nama):
         self.petunjuk.configure(text=PETUNJUK_ID[nama])
@@ -101,27 +101,27 @@ class Daftar(HalamanAuth):
             self.kolom_nama.get(), self.kategori.aktif,
             self.kolom_id.get(), self.kolom_sandi.ambil())
         if berhasil:
-            info("Berhasil", pesan)
+            info("Success", pesan)
             self.app.pindah("splash")
         else:
             self.label_pesan.configure(text=pesan)
 
 
 class Masuk(HalamanAuth):
-    judul = "Masuk"
+    judul = "Login"
 
     def bangun(self):
-        self.kepala("Masuk", "Pembeli, penjual, dan admin masuk di sini")
+        self.kepala("Login", "Buyers, sellers, and admins log in here")
         self.kolom_id = kolom_isian(self.formulir,
-                                    "ID (NIM / NIDN / NIP / ID kios / admin)")
+                                    "ID (NIM / NIDN / NIP /  outlet ID / admin)")
         self.kolom_id.pack(fill="x", pady=(0, 10))
         self.kolom_sandi = KolomSandi(self.formulir)
         self.kolom_sandi.pack(fill="x", pady=(0, 6))
         self.buat_pesan()
-        tombol_utama(self.formulir, "Masuk", self.proses, tinggi=50,
+        tombol_utama(self.formulir, "Login", self.proses, tinggi=50,
                      radius=10).pack(fill="x")
         self.kolom_sandi.kolom.bind("<Return>", lambda event: self.proses())
-        self.tautan_bawah("Belum punya akun? Daftar", "daftar")
+        self.tautan_bawah("Don't have an account? Sign up", "daftar")
 
     def proses(self):
         pengguna, pesan = self.db.masuk(self.kolom_id.get(),
@@ -133,16 +133,16 @@ class Masuk(HalamanAuth):
 
 
 class MasukTamu(HalamanAuth):
-    judul = "Masuk sebagai Tamu"
+    judul = "Continue as Guest"
 
     def bangun(self):
-        self.kepala("Masuk sebagai Tamu", "Isi nama dan nomor HP-mu")
-        self.kolom_nama = kolom_isian(self.formulir, "Nama")
+        self.kepala("Continue as Guest", "Enter your name and phone number")
+        self.kolom_nama = kolom_isian(self.formulir, "Name")
         self.kolom_nama.pack(fill="x", pady=(0, 10))
-        self.kolom_hp = kolom_isian(self.formulir, "Nomor HP")
+        self.kolom_hp = kolom_isian(self.formulir, "Phone number")
         self.kolom_hp.pack(fill="x", pady=(0, 6))
         self.buat_pesan()
-        tombol_utama(self.formulir, "Lanjut", self.proses, tinggi=50,
+        tombol_utama(self.formulir, "Continue", self.proses, tinggi=50,
                      radius=10).pack(fill="x")
         self.kolom_hp.bind("<Return>", lambda event: self.proses())
 
