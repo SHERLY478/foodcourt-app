@@ -2,7 +2,7 @@ from tkinter import filedialog
 
 import customtkinter as ctk
 
-from core.config import (AMBIL_SEKARANG, DITOLAK, JEDA_REFRESH_MS,
+from core.config import (AMBIL_SEKARANG, DITOLAK, DIBATALKAN, JEDA_REFRESH_MS,
                          KATEGORI_MENU, MENUNGGU_BAYAR, MENUNGGU_KONFIRMASI,
                          SELESAI, SIAP, WARNA, rupiah, tampil)
 from core.gambar import buat_qr, buat_struk
@@ -21,7 +21,7 @@ ITEM_NAV = [
 
 
 def warna_status(status):
-    if status == SELESAI or status == DITOLAK:
+    if status in (SELESAI, DITOLAK, DIBATALKAN):
         return WARNA["abu"]
     return WARNA["utama"]
 
@@ -281,7 +281,7 @@ class MenuKios(HalamanPembeli):
         if keranjang.dari_kios_lain(self.kios.id_kios):
             pesan = (f"Your cart has items from {keranjang.nama_kios}. "
                      f"Clear it and switch to {self.kios.nama}?")
-            if not tanya("Switch kiosk?", pesan):
+            if not tanya("Switch outlet?", pesan):
                 return
             keranjang.kosongkan()
         berhasil, pesan = keranjang.tambah(self.kios, menu)
@@ -296,7 +296,9 @@ class KeranjangHalaman(HalamanPembeli):
 
     def bangun(self):
         keranjang = self.app.keranjang
-        self.jam = AMBIL_SEKARANG
+        self.jam = self.param.get("jam_ambil", AMBIL_SEKARANG)
+        if self.jam not in daftar_jam_ambil():
+            self.jam = AMBIL_SEKARANG
         if keranjang.kosong:
             self.kepala("Cart", "No orders yet")
             ctk.CTkLabel(self, text="Your cart is empty", font=font(15),
@@ -321,7 +323,7 @@ class KeranjangHalaman(HalamanPembeli):
             dropdown_text_color=WARNA["tua"],
             dropdown_hover_color=WARNA["pucat"])
         self.pilih_jam.pack(side="right")
-        self.pilih_jam.set(AMBIL_SEKARANG)
+        self.pilih_jam.set(self.jam)
         baris = ctk.CTkFrame(panel, fg_color="transparent")
         baris.pack(fill="x", padx=16, pady=(8, 8))
         ctk.CTkLabel(baris, text="Total", font=font(14, True),
@@ -406,7 +408,7 @@ class Ringkasan(HalamanPembeli):
         self.jam_ambil = self.param.get("jam_ambil", AMBIL_SEKARANG)
         if keranjang.kosong:
             self.kepala("Order Summary", "Cart is empty")
-            tombol_utama(self, "Browse kiosks",
+            tombol_utama(self, "Browse outlets",
                          lambda: self.app.pindah("beranda"), width=200
                          ).pack(pady=(120, 0))
             self.pasang_navbar()
@@ -421,16 +423,15 @@ class Ringkasan(HalamanPembeli):
 
         kartu = self.kartu("Detail")
         baris_info(kartu, "Ordered by", self.app.pengguna.nama)
-        baris_info(kartu, "Kiosk", keranjang.nama_kios)
+        baris_info(kartu, "Outlet", keranjang.nama_kios)
         baris_info(kartu, "Pickup time", self.jam_ambil)
         baris_info(kartu, "Total", rupiah(keranjang.total))
         ctk.CTkLabel(kartu, text="", height=6).pack()
 
         tombol_utama(self.daftar, "Send to seller", self.kirim, tinggi=50,
                      radius=10).pack(fill="x", padx=10, pady=(8, 0))
-        tombol_garis(self.daftar, "Edit order",
-                     lambda: self.app.pindah("keranjang"), tinggi=46,
-                     radius=10).pack(fill="x", padx=10, pady=(8, 0))
+        tombol_garis(self.daftar, "Edit order", lambda: self.app.pindah("keranjang"),
+                     tinggi=46, radius=10).pack(fill="x", padx=10, pady=(8, 0))
         self.spasi_bawah()
         self.pasang_navbar()
 
@@ -472,6 +473,8 @@ class Pembayaran(HalamanPembeli):
             self.tampil_menunggu(p)
         elif p.status == DITOLAK:
             self.tampil_ditolak(p)
+        elif p.status == DIBATALKAN:
+            self.tampil_batal(p)
         elif p.status == MENUNGGU_BAYAR:
             self.tampil_bayar(p)
         else:
@@ -487,6 +490,8 @@ class Pembayaran(HalamanPembeli):
         elif p.status == DITOLAK:
             info("Order rejected", f"Sorry, {p.nama_kios} cannot "
                                     "prepare your order.")
+        elif p.status == DIBATALKAN:
+            info("Order cancelled", f"Sorry, {p.nama_kios} has cancelled your order.")
         elif p.status == SIAP:
             info("Ready for pickup", f"Order {p.id_pesanan} is ready for pickup "
                                  f"at {p.nama_kios}.")
@@ -507,12 +512,31 @@ class Pembayaran(HalamanPembeli):
         tombol_garis(self.daftar, "View all orders",
                      lambda: self.app.pindah("pesanan_saya"), tinggi=46,
                      radius=10).pack(fill="x", padx=10, pady=(8, 0))
+        tombol_garis(self.daftar, "Cancel order",
+                     lambda: self.batal(p.id_pesanan), tinggi=46,
+                     radius=10).pack(fill="x", padx=10, pady=(8, 0))
 
     def tampil_ditolak(self, p):
         self.kartu_teks(
             "Order rejected",
             f"Sorry, {p.nama_kios} says the menu you ordered is currently "
-            "unavailable. Please choose another menu item or kiosk.")
+            "unavailable. Please choose another menu item or outlet.")
+        tombol_utama(self.daftar, "Back to home",
+                     lambda: self.app.pindah("beranda"), tinggi=48,
+                     radius=10).pack(fill="x", padx=10, pady=(8, 0))
+
+    def batal(self, id_pesanan):
+        if not tanya("Cancel order", "Cancel this order?"):
+            return
+        berhasil, pesan = self.db.batalkan_pesanan(id_pesanan)
+        if not berhasil:
+            galat(pesan)
+        self.tanda = None
+        self.tampilkan()
+
+    def tampil_batal(self, p):
+        self.kartu_teks("Order cancelled",
+                        f"Order {p.id_pesanan} has been cancelled.")
         tombol_utama(self.daftar, "Back to home",
                      lambda: self.app.pindah("beranda"), tinggi=48,
                      radius=10).pack(fill="x", padx=10, pady=(8, 0))
@@ -544,6 +568,10 @@ class Pembayaran(HalamanPembeli):
         tombol_utama(kartu, "I Have Paid",
                      lambda: self.bayar(p.id_pesanan), tinggi=48,
                      radius=10).pack(fill="x", padx=14, pady=(0, 14))
+        tombol_garis(kartu, "Cancel order",
+                     lambda: self.batal(p.id_pesanan), tinggi=44,
+                     radius=10).pack(fill="x", padx=14, pady=(0, 14))
+        
 
     def bayar(self, id_pesanan):
         berhasil, pesan = self.db.tandai_dibayar(id_pesanan)
@@ -554,7 +582,7 @@ class Pembayaran(HalamanPembeli):
 
     def tampil_rekap(self, p):
         kartu = self.kartu("Purchase summary")
-        baris_info(kartu, "Kiosk", p.nama_kios)
+        baris_info(kartu, "Outlet", p.nama_kios)
         baris_info(kartu, "Queue no.", p.teks_antrean())
         baris_info(kartu, "Order ID", p.id_pesanan)
         baris_info(kartu, "Pickup time", p.jam_ambil)

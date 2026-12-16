@@ -4,7 +4,7 @@ from tkinter import filedialog
 
 import customtkinter as ctk
 
-from core.config import (ALUR_STATUS, DITOLAK, JEDA_REFRESH_MS, KATEGORI_MENU,
+from core.config import (ALUR_STATUS, DITOLAK, DIBATALKAN, JEDA_REFRESH_MS, KATEGORI_MENU,
                          MENUNGGU_BAYAR, MENUNGGU_KONFIRMASI, SELESAI, WARNA,
                          rupiah, tampil)
 from core.gambar import muat_gambar
@@ -96,7 +96,7 @@ class PesananPenjual(HalamanPenjual):
                      font=font(15, True), text_color=WARNA["tua"]
                      ).pack(side="left")
         warna = WARNA["utama"]
-        if p.status == SELESAI or p.status == DITOLAK:
+        if p.status in (SELESAI, DITOLAK, DIBATALKAN):
             warna = WARNA["abu"]
         ctk.CTkLabel(atas, text=tampil(p.status), font=font(12, True),
                      text_color=warna).pack(side="right")
@@ -256,8 +256,12 @@ class BarangPenjual(HalamanPenjual):
         self.gambar_daftar.append(gambar)
         ctk.CTkLabel(baris, image=gambar, text="", fg_color="transparent"
                      ).pack(side="left", padx=10, pady=10)
-        tombol_garis(baris, "Delete", lambda m=menu: self.hapus(m), tinggi=34,
-                     radius=10, width=70).pack(side="right", padx=10)
+        aksi = ctk.CTkFrame(baris, fg_color="transparent")
+        aksi.pack(side="right", padx=10)
+        tombol_garis(aksi, "Edit", lambda m=menu: self.ubah(m), tinggi=30,
+                     radius=10, width=70).pack(pady=(0, 6))
+        tombol_garis(aksi, "Delete", lambda m=menu: self.hapus(m), tinggi=30,
+                     radius=10, width=70).pack()
         teks = ctk.CTkFrame(baris, fg_color="transparent")
         teks.pack(side="left", fill="x", expand=True)
         ctk.CTkLabel(teks, text=menu.nama, font=font(14, True),
@@ -267,6 +271,23 @@ class BarangPenjual(HalamanPenjual):
                      ).pack(fill="x")
         ctk.CTkLabel(teks, text=menu.teks_stok(), font=font(12),
                      text_color=WARNA["abu"], anchor="w").pack(fill="x")
+
+    def ubah(self, menu):
+        harga = ctk.CTkInputDialog(
+            title="Edit menu",
+            text=f"New price (now {menu.harga})").get_input()
+        if harga is None:
+            return
+        stok = ctk.CTkInputDialog(
+            title="Edit menu",
+            text=f"New stock ({menu.teks_stok()}). Empty = unlimited").get_input()
+        if stok is None:
+            return
+        berhasil, pesan = self.db.ubah_menu(
+            self.app.pengguna.id_kios, menu.id_menu, harga, stok)
+        if not berhasil:
+            galat(pesan)
+        self.tampilkan()
 
     def hapus(self, menu):
         if tanya("Delete menu", f"Delete {menu.nama} from your  outlet?"):
@@ -300,8 +321,8 @@ class AkunPenjual(HalamanPenjual):
         return kartu
 
     def bagian_nama(self):
-        kartu = self.kartu("Kiosk name")
-        self.kolom_nama = kolom_isian(kartu, "Kiosk name")
+        kartu = self.kartu("Outlet name")
+        self.kolom_nama = kolom_isian(kartu, "Outlet name")
         self.kolom_nama.insert(0, self.app.pengguna.nama)
         self.kolom_nama.pack(fill="x", padx=14, pady=(0, 8))
         tombol_utama(kartu, "Save name", self.simpan_nama, tinggi=42,

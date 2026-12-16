@@ -44,6 +44,7 @@ DIBAYAR = "Dibayar"
 DIPROSES = "Diproses"
 SIAP = "Siap diambil"
 SELESAI = "Selesai"
+DIBATALKAN = "Dibatalkan"
 
 ALUR_STATUS = {DIBAYAR: DIPROSES, DIPROSES: SIAP, SIAP: SELESAI}
 STATUS_TERJUAL = (DIBAYAR, DIPROSES, SIAP, SELESAI)
@@ -60,6 +61,7 @@ TERJEMAH = {
     "Menunggu pembayaran": "Awaiting payment",
     "Ditolak": "Rejected", "Dibayar": "Paid", "Diproses": "Preparing",
     "Siap diambil": "Ready for pickup", "Selesai": "Completed",
+    "Dibatalkan": "Cancelled",
 }
 
 

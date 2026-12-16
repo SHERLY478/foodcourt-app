@@ -6,7 +6,7 @@ from datetime import date
 from pathlib import Path
 
 from core import security
-from core.config import (ALUR_STATUS, DIBAYAR, DITOLAK, FILE_ADMIN, FILE_KIOS,
+from core.config import (ALUR_STATUS, DIBAYAR, DITOLAK, DIBATALKAN, FILE_ADMIN, FILE_KIOS,
                          FILE_PEMBELI, FILE_PESANAN, FOLDER_DATA,
                          FOLDER_GAMBAR, ID_ADMIN, JUMLAH_KIOS, KATEGORI_MENU,
                          KATEGORI_PENGGUNA, MENUNGGU_BAYAR,
@@ -105,11 +105,11 @@ class Penyimpanan:
         nama = nama.strip()
         if nama == "":
             return False, "Menu name is required"
-        if not harga_teks.strip().isdigit() or int(harga_teks) <= 0:
+        if not harga_teks.strip().isdecimal() or int(harga_teks) <= 0:
             return False, "Price must be a number greater than 0"
         stok = None
         if stok_teks.strip() != "":
-            if not stok_teks.strip().isdigit():
+            if not stok_teks.strip().isdecimal():
                 return False, "Stock must be a number (or leave empty)"
             stok = int(stok_teks)
         if kategori not in KATEGORI_MENU:
@@ -128,22 +128,39 @@ class Penyimpanan:
                 k.daftar_menu.append(menu)
                 self.simpan_semua_kios(semua)
                 return True, "Menu posted successfully"
-        return False, "Kiosk not found"
+        return False, "Outlet not found"
 
     def ganti_nama_kios(self, kios, nama_baru):
         nama_baru = nama_baru.strip()
         if nama_baru == "":
-            return False, "Kiosk name is required"
+            return False, "Outlet name is required"
         if len(nama_baru) > PANJANG_NAMA_KIOS:
-            return False, f"Kiosk name must be at most {PANJANG_NAMA_KIOS} characters"
+            return False, f"Outlet name must be at most {PANJANG_NAMA_KIOS} characters"
         semua = self.semua_kios()
         for k in semua:
             if k.id_kios == kios.id_kios:
                 k.nama = nama_baru
                 self.simpan_semua_kios(semua)
                 kios.nama = nama_baru
-                return True, "Kiosk name changed successfully"
-        return False, "Kiosk not found"
+                return True, "Outlet name changed successfully"
+        return False, "Outlet not found"
+
+    def ubah_menu(self, id_kios, id_menu, harga, stok):
+        harga, stok = harga.strip(), stok.strip()
+        if not harga.isdecimal() or int(harga) <= 0:
+            return False, "Price must be a number greater than 0"
+        if stok != "" and not stok.isdecimal():
+            return False, "Stock must be a number (or leave empty)"
+        semua = self.semua_kios()
+        for k in semua:
+            if k.id_kios == id_kios:
+                menu = k.cari_menu(id_menu)
+                if menu is not None:
+                    menu.harga = int(harga)
+                    menu.stok = int(stok) if stok else None
+                    self.simpan_semua_kios(semua)
+                    return True, "Menu updated"
+        return False, "Menu not found"
 
     def hapus_menu(self, id_kios, id_menu):
         semua = self.semua_kios()
@@ -308,7 +325,7 @@ class Penyimpanan:
             return None, "Your cart is empty"
         kios = self.cari_kios(keranjang.id_kios)
         if kios is None:
-            return None, "Kiosk not found"
+            return None, "Outlet not found"
         item = []
         for i in keranjang.item:
             menu = kios.cari_menu(i.id_menu)
@@ -352,7 +369,7 @@ class Penyimpanan:
             if k.id_kios == pesanan.id_kios:
                 kios = k
         if kios is None:
-            return False, "Kiosk not found"
+            return False, "Outlet not found"
         for i in pesanan.item:
             menu = kios.cari_menu(i.id_menu)
             if menu is None:
@@ -375,6 +392,26 @@ class Penyimpanan:
         self.simpan_semua_pesanan(semua)
         return True, f"Order received, queue {pesanan.teks_antrean()}"
 
+    def batalkan_pesanan(self, id_pesanan):
+        semua = self.semua_pesanan()
+        pesanan = self.ambil_pesanan(semua, id_pesanan)
+        if pesanan is None:
+            return False, "Order not found"
+        if pesanan.status not in (MENUNGGU_KONFIRMASI, MENUNGGU_BAYAR):
+            return False, "This order can no longer be cancelled"
+        if pesanan.status == MENUNGGU_BAYAR:
+            semua_kios = self.semua_kios()
+            for k in semua_kios:
+                if k.id_kios == pesanan.id_kios:
+                    for i in pesanan.item:
+                        menu = k.cari_menu(i.id_menu)
+                        if menu is not None and menu.stok is not None:
+                            menu.stok += i.jumlah
+            self.simpan_semua_kios(semua_kios)
+        pesanan.status = DIBATALKAN
+        self.simpan_semua_pesanan(semua)
+        return True, "Order cancelled"
+    
     def tandai_dibayar(self, id_pesanan):
         semua = self.semua_pesanan()
         pesanan = self.ambil_pesanan(semua, id_pesanan)

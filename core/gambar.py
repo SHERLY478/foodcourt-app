@@ -283,7 +283,7 @@ def buat_struk(pesanan, path_simpan):
               fill=WARNA["pucat"], anchor="mm")
 
     y = 130
-    keterangan = [("Kiosk", pesanan.nama_kios),
+    keterangan = [("Outlet", pesanan.nama_kios),
                   ("Queue no.", pesanan.teks_antrean()),
                   ("Order ID", pesanan.id_pesanan),
                   ("Date", pesanan.waktu),
