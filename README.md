@@ -33,11 +33,4 @@ main.py          jendela utama dan perpindahan halaman
 widgets.py       komponen tampilan bersama
 core/            config, models, storage, security, gambar
 pages/           auth, pembeli, penjual, admin
-tests/           test_logika.py
-```
-
-## Uji logika
-
-```
-python tests/test_logika.py
 ```
