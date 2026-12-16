@@ -24,7 +24,7 @@ REGISTRI = {
     "admin_kios": PerKios,
     "admin_pembeli": DaftarPembeli,
     "admin_akun": AkunAdmin,
-}
+}   
 
 BERANDA_PERAN = {
     "pembeli": "beranda",
