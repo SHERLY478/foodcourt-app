@@ -34,8 +34,8 @@ def validasi_id_pembeli(kategori, id_teks):
         panjang = PANJANG_ID_DOSEN
     if hanya_angka(id_teks) and len(id_teks) in panjang:
         return True, ""
-    daftar = " atau ".join(str(p) for p in panjang)
-    return False, f"ID harus berupa {daftar} digit angka"
+    daftar = " or ".join(str(p) for p in panjang)
+    return False, f"ID must be {daftar} digits"
 
 
 def deteksi_peran(id_teks):

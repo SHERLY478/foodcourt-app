@@ -1,14 +1,14 @@
 import customtkinter as ctk
 
-from core.config import JEDA_REFRESH_MS, SANDI_AWAL_PEMBELI, WARNA, rupiah
+from core.config import JEDA_REFRESH_MS, SANDI_AWAL_PEMBELI, WARNA, rupiah, tampil
 from widgets import (Banner, Halaman, KolomSandi, NavbarPil, font, galat,
                      ikat_klik, info, tanya, tombol_garis, tombol_utama)
 
 ITEM_NAV = [
-    ("admin_ringkasan", "📊", "Ringkasan"),
-    ("admin_kios", "🏪", "Per Kios"),
-    ("admin_pembeli", "👥", "Pembeli"),
-    ("admin_akun", "👤", "Akun"),
+    ("admin_ringkasan", "📊", "Summary"),
+    ("admin_kios", "🏪", "By Outlet"),
+    ("admin_pembeli", "👥", "Buyers"),
+    ("admin_akun", "👤", "Account"),
 ]
 
 
@@ -89,22 +89,22 @@ class HalamanAdmin(Halaman):
 
 def teks_terlaris(daftar):
     if len(daftar) == 0:
-        return "Belum ada penjualan"
+        return "No sales yet"
     baris = []
     nomor = 1
     for nama, jumlah in daftar:
-        baris.append(f"{nomor}. {nama} - {jumlah} porsi")
+        baris.append(f"{nomor}. {nama} - {jumlah} portions")
         nomor += 1
     return "\n".join(baris)
 
 
 class RingkasanAdmin(HalamanAdmin):
-    judul = "Ringkasan"
+    judul = "Summary"
     kode_nav = "admin_ringkasan"
 
     def bangun(self):
-        self.kepala("Ringkasan", "Data seluruh kios Unesa")
-        ctk.CTkLabel(self.banner.isi, text="Total penjualan", font=font(12),
+        self.kepala("Summary", "Data from all Unesa  outlets")
+        ctk.CTkLabel(self.banner.isi, text="Total sales", font=font(12),
                      text_color=WARNA["pucat"], anchor="w").pack(fill="x")
         self.label_total = ctk.CTkLabel(self.banner.isi, text="",
                                         font=font(26, True),
@@ -113,12 +113,12 @@ class RingkasanAdmin(HalamanAdmin):
         self.daftar_gulung()
 
         baris = self.baris_kartu()
-        self.angka_pesanan = self.kartu_angka(baris, "Jumlah pesanan")
-        self.angka_menunggu = self.kartu_angka(baris, "Menunggu")
+        self.angka_pesanan = self.kartu_angka(baris, "Total orders")
+        self.angka_menunggu = self.kartu_angka(baris, "Waiting")
         baris = self.baris_kartu()
-        self.angka_selesai = self.kartu_angka(baris, "Selesai")
-        self.angka_ditolak = self.kartu_angka(baris, "Ditolak")
-        self.label_terlaris = self.kartu_teks("Menu terlaris", "")
+        self.angka_selesai = self.kartu_angka(baris, "Done")
+        self.angka_ditolak = self.kartu_angka(baris, "Rejected")
+        self.label_terlaris = self.kartu_teks("Best sellers", "")
 
         self.spasi_bawah()
         self.pasang_navbar()
@@ -135,13 +135,13 @@ class RingkasanAdmin(HalamanAdmin):
 
 
 class PerKios(HalamanAdmin):
-    judul = "Per Kios"
+    judul = "By Outlet"
     kode_nav = "admin_kios"
 
     def bangun(self):
         self.id_kios = self.param.get("id_kios")
         if self.id_kios is None:
-            self.kepala("Per Kios", "Ketuk kios untuk melihat detailnya")
+            self.kepala("By Outlet", "Tap an outlet to see its details")
         else:
             kios = self.db.cari_kios(self.id_kios)
             self.kepala(kios.nama, f"ID {kios.id_kios}")
@@ -187,7 +187,7 @@ class PerKios(HalamanAdmin):
         kanan.pack(side="right", padx=14, pady=12)
         ctk.CTkLabel(kanan, text=rupiah(omzet), font=font(15, True),
                      text_color=WARNA["utama"], anchor="e").pack(fill="x")
-        ctk.CTkLabel(kanan, text=f"{jumlah} pesanan", font=font(12),
+        ctk.CTkLabel(kanan, text=f"{jumlah} orders", font=font(12),
                      text_color=WARNA["abu"], anchor="e").pack(fill="x")
         ikat_klik(kartu, lambda i=kios.id_kios: self.buka(i))
 
@@ -214,30 +214,30 @@ class PerKios(HalamanAdmin):
         self.kosongkan_daftar()
 
         baris = self.baris_kartu()
-        self.kartu_angka(baris, "Omzet", rupiah(omzet))
-        self.kartu_angka(baris, "Pesanan terjual", str(jumlah))
+        self.kartu_angka(baris, "Revenue", rupiah(omzet))
+        self.kartu_angka(baris, "Orders sold", str(jumlah))
         baris = self.baris_kartu()
-        self.kartu_angka(baris, "Semua pesanan", str(semua))
-        self.kartu_angka(baris, "Jumlah menu", str(len(menu)))
-        self.kartu_teks("Menu terlaris", teks_terlaris(terlaris))
+        self.kartu_angka(baris, "All orders", str(semua))
+        self.kartu_angka(baris, "Menu items", str(len(menu)))
+        self.kartu_teks("Best sellers", teks_terlaris(terlaris))
 
         if len(kios.daftar_menu) == 0:
-            daftar_menu = "Belum ada menu"
+            daftar_menu = "No menu yet"
         else:
             baris_menu = []
             for m in kios.daftar_menu:
                 baris_menu.append(f"{m.nama} - {rupiah(m.harga)} - {m.teks_stok()}")
             daftar_menu = "\n".join(baris_menu)
-        self.kartu_teks("Daftar menu", daftar_menu)
+        self.kartu_teks("Menu list", daftar_menu)
         self.spasi_bawah()
 
 
 class DaftarPembeli(HalamanAdmin):
-    judul = "Pembeli"
+    judul = "Buyers"
     kode_nav = "admin_pembeli"
 
     def bangun(self):
-        self.kepala("Pembeli", "Akun yang sudah terdaftar")
+        self.kepala("Buyers", "Registered accounts")
         self.label_jumlah = ctk.CTkLabel(self.banner.isi, text="",
                                          font=font(22, True),
                                          text_color=WARNA["putih"], anchor="w")
@@ -248,7 +248,7 @@ class DaftarPembeli(HalamanAdmin):
 
     def tampilkan(self):
         pembeli = self.db.semua_pembeli()
-        self.label_jumlah.configure(text=f"{len(pembeli)} pembeli")
+        self.label_jumlah.configure(text=f"{len(pembeli)} buyers")
         tanda = []
         for p in pembeli:
             tanda.append(p.id_pengguna)
@@ -257,7 +257,7 @@ class DaftarPembeli(HalamanAdmin):
         self.tanda = tanda
         self.kosongkan_daftar()
         if len(pembeli) == 0:
-            self.teks_kosong("Belum ada pembeli yang mendaftar")
+            self.teks_kosong("No buyers have registered yet")
         for p in pembeli:
             self.baris_pembeli(p)
         self.spasi_bawah()
@@ -266,7 +266,7 @@ class DaftarPembeli(HalamanAdmin):
         baris = ctk.CTkFrame(self.daftar, fg_color=WARNA["putih"],
                              corner_radius=18)
         baris.pack(fill="x", padx=6, pady=5)
-        tombol_garis(baris, "Reset sandi", lambda p=pembeli: self.reset(p),
+        tombol_garis(baris, "Reset password", lambda p=pembeli: self.reset(p),
                      tinggi=34, radius=10, width=100
                      ).pack(side="right", padx=12, pady=12)
         teks = ctk.CTkFrame(baris, fg_color="transparent")
@@ -274,39 +274,39 @@ class DaftarPembeli(HalamanAdmin):
         ctk.CTkLabel(teks, text=pembeli.nama, font=font(14, True),
                      text_color=WARNA["tua"], anchor="w", wraplength=170,
                      justify="left").pack(fill="x")
-        ctk.CTkLabel(teks, text=f"{pembeli.kategori}  •  {pembeli.id_pengguna}",
+        ctk.CTkLabel(teks, text=f"{tampil(pembeli.kategori)}  •  {pembeli.id_pengguna}",
                      font=font(12), text_color=WARNA["abu"], anchor="w"
                      ).pack(fill="x")
 
     def reset(self, pembeli):
-        if not tanya("Reset kata sandi",
-                     f"Kembalikan kata sandi {pembeli.nama} ke kata sandi awal?"):
+        if not tanya("Reset password",
+                     f"Reset {pembeli.nama}'s password to the default?"):
             return
         if self.db.reset_sandi_pembeli(pembeli.id_pengguna):
-            info("Berhasil", f"Kata sandi {pembeli.nama} sekarang "
+            info("Success", f"{pembeli.nama}'s password is now "
                              f"{SANDI_AWAL_PEMBELI}")
         else:
-            galat("Pembeli tidak ditemukan")
+            galat("Buyer not found")
 
 
 class AkunAdmin(HalamanAdmin):
-    judul = "Akun Admin"
+    judul = "Admin Account"
     kode_nav = "admin_akun"
 
     def bangun(self):
         admin = self.app.pengguna
-        self.kepala("Akun", f"{admin.nama}  •  {admin.id_pengguna}")
+        self.kepala("Account", f"{admin.nama}  •  {admin.id_pengguna}")
         self.daftar_gulung()
 
-        kartu = self.kartu("Ganti kata sandi")
-        self.sandi_lama = KolomSandi(kartu, "Kata sandi lama")
+        kartu = self.kartu("Change password")
+        self.sandi_lama = KolomSandi(kartu, "Current password")
         self.sandi_lama.pack(fill="x", padx=14, pady=(0, 8))
-        self.sandi_baru = KolomSandi(kartu, "Kata sandi baru (6 karakter)")
+        self.sandi_baru = KolomSandi(kartu, "New password (6 characters)")
         self.sandi_baru.pack(fill="x", padx=14, pady=(0, 8))
-        tombol_utama(kartu, "Simpan kata sandi", self.simpan_sandi, tinggi=42,
+        tombol_utama(kartu, "Save password", self.simpan_sandi, tinggi=42,
                      radius=10).pack(fill="x", padx=14, pady=(0, 14))
 
-        tombol_garis(self.daftar, "Keluar", self.app.keluar, tinggi=46,
+        tombol_garis(self.daftar, "Log out", self.app.keluar, tinggi=46,
                      radius=10).pack(fill="x", padx=14, pady=(8, 0))
         self.spasi_bawah()
         self.pasang_navbar()
@@ -315,7 +315,7 @@ class AkunAdmin(HalamanAdmin):
         berhasil, pesan = self.db.ganti_sandi(
             self.app.pengguna, self.sandi_lama.ambil(), self.sandi_baru.ambil())
         if berhasil:
-            info("Berhasil", pesan)
+            info("Success", pesan)
             self.sandi_lama.kosongkan()
             self.sandi_baru.kosongkan()
         else:

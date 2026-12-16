@@ -60,10 +60,10 @@ class Menu:
 
     def teks_stok(self):
         if self.stok is None:
-            return "Stok tersedia"
+            return "In stock"
         if self.stok <= 0:
-            return "Habis"
-        return f"Sisa {self.stok}"
+            return "Sold out"
+        return f"{self.stok} left"
 
     def ke_dict(self):
         return {"id": self.id_menu, "nama": self.nama, "harga": self.harga,
@@ -161,15 +161,15 @@ class Keranjang:
 
     def tambah(self, kios, menu):
         if self.dari_kios_lain(kios.id_kios):
-            return False, "Keranjang berisi menu dari kios lain"
+            return False, "Your cart has items from another  outlet"
         if menu.habis:
-            return False, "Menu sedang habis"
+            return False, "This menu item is sold out"
         item = self.cari_item(menu.id_menu)
         sudah = 0
         if item:
             sudah = item.jumlah
         if menu.stok is not None and sudah + 1 > menu.stok:
-            return False, f"Stok {menu.nama} hanya {menu.stok}"
+            return False, f"Only {menu.stok} of {menu.nama} in stock"
         if item:
             item.jumlah += 1
         else:
@@ -211,6 +211,8 @@ class Pesanan:
         self.id_kios = id_kios
         self.nama_kios = nama_kios
         self.item = item
+        if jam_ambil == "Ambil sekarang":
+            jam_ambil = AMBIL_SEKARANG
         self.jam_ambil = jam_ambil
         self.status = status
         if waktu is None:

@@ -1,12 +1,6 @@
 {
   "pembeli": [
     {
-      "id": "26031554094",
-      "nama": "Sherly Widya",
-      "kategori": "Mahasiswa",
-      "sandi": "911f21db$c1cbc58de732c3da9a12030707a69600daf2163df6dc9a7faa7f361e8ac54f44"
-    },
-    {
       "id": "26031554179",
       "nama": "Muhammad Khanza Fauqal Fathan Latuharhary",
       "kategori": "Mahasiswa",
@@ -23,6 +17,12 @@
       "nama": "Yoga",
       "kategori": "Mahasiswa",
       "sandi": "66336519$3d410237d67a9b5612b3e7ca1dacaf86cd0e06e95e6b678b551141351e5b57e4"
+    },
+    {
+      "id": "26031554094",
+      "nama": "Sherly Widya Anggraini",
+      "kategori": "Mahasiswa",
+      "sandi": "e4a7ee80$bccb176d60c491395b81dd8a94d5b19e6402d39e681120e8f5b403cc36339aee"
     }
   ]
 }
